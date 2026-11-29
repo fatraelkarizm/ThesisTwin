@@ -31,6 +31,11 @@ export function UploadForm() {
   const [state, setState] = useState<State>({ kind: "idle" });
 
   useEffect(() => {
+    // "Proyek Baru" di topbar membuka /upload?baru=1: mulai proyek kosong, bukan lanjut yang lama.
+    if (new URLSearchParams(window.location.search).has("baru")) {
+      saveProjectId(null);
+      return;
+    }
     const saved = window.localStorage.getItem(PROJECT_KEY);
     if (!saved) return;
     Promise.all([api.project(saved), api.versions(saved)]).then(
