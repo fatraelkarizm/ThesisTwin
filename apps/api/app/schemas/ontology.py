@@ -13,6 +13,7 @@ class RelationOut(BaseModel):
     source: str
     target: str
     type: str
+    granularity: str  # item = tepi per butir yang berpasangan; type = semua ke semua
 
 
 class OntologyOut(BaseModel):

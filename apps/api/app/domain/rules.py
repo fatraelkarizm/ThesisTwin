@@ -7,11 +7,14 @@ LLM tidak memutuskan apa pun di sini.
 
 import re
 from dataclasses import dataclass, field, replace
-from typing import Annotated, Literal
+from typing import TYPE_CHECKING, Annotated, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
 from app.domain.status import Status
+
+if TYPE_CHECKING:
+    from app.domain.linking import Linking
 
 _NON_WORD = re.compile(r"[^\w]+", re.UNICODE)
 
@@ -90,6 +93,9 @@ class RequiresCheck(BaseModel):
 class Section(BaseModel):
     name: str
     any_terms: list[str] = Field(min_length=1)
+    # Bagian dianggap ada bila elemen bertipe ini sudah terbaca, walau judulnya berbeda
+    # (mis. "Pertanyaan yang Diajukan" berisi rumusan masalah).
+    satisfied_by_types: list[str] = Field(default_factory=list)
 
 
 class RequiredSectionsCheck(BaseModel):
@@ -146,8 +152,18 @@ class MixedPatternsCheck(BaseModel):
     min_each: int = Field(default=2, ge=1)
 
 
+class UnpairedCheck(BaseModel):
+    """Terpicu per elemen `source` yang tidak punya pasangan `target` yang mirip isinya
+    (domain/linking.py), mis. rumusan masalah yang tidak jelas dijawab tujuan mana."""
+
+    kind: Literal["unpaired"]
+    source: Match
+    target: Match
+
+
 Check = Annotated[
-    ConflictCheck
+    UnpairedCheck
+    | ConflictCheck
     | RequiresCheck
     | RequiredSectionsCheck
     | CountMatchCheck
@@ -263,8 +279,11 @@ def evaluate(
     elements: list[Element],
     document_text: str = "",
     pages: dict[int, str] | None = None,
+    linking: "Linking | None" = None,
 ) -> list[RuleFinding]:
     check = rule.check
+    if isinstance(check, UnpairedCheck):
+        return _unpaired(rule, check, elements, linking)
     if isinstance(check, ConflictCheck):
         a, b = check.a.select(elements), check.b.select(elements)
         return [_finding(rule, a + b)] if a and b else []
@@ -298,8 +317,34 @@ def evaluate(
                 )
             out.append(f)
         return out
-    missing = [s for s in check.sections if not has_term(document_text, s.any_terms)]
+    present = {e.type for e in elements}
+    missing = [
+        s
+        for s in check.sections
+        if not has_term(document_text, s.any_terms) and not present & set(s.satisfied_by_types)
+    ]
     return [_finding(rule, [], f"{rule.why_flagged} ({s.name})", s.name) for s in missing]
+
+
+def _short(text: str, n: int = 70) -> str:
+    text = " ".join(text.split())
+    return text if len(text) <= n else text[: n - 1].rstrip() + "…"
+
+
+def _unpaired(
+    rule: Rule, check: UnpairedCheck, elements: list[Element], cfg: "Linking | None"
+) -> list[RuleFinding]:
+    from app.domain.linking import Linking, link_items  # hindari impor melingkar
+
+    sources, targets = check.source.select(elements), check.target.select(elements)
+    if not sources or not targets:  # tanpa sasaran sama sekali sudah ditangani aturan "requires"
+        return []
+    linked = {link.src for link in link_items(sources, targets, cfg or Linking())}
+    return [
+        _finding(rule, [s], f"{rule.why_flagged} (“{_short(s.content)}”)", _short(s.content, 50))
+        for s in sources
+        if s.id not in linked
+    ]
 
 
 def run(
@@ -308,12 +353,13 @@ def run(
     program: str,
     document_text: str = "",
     pages: dict[int, str] | None = None,
+    linking: "Linking | None" = None,
 ) -> list[RuleFinding]:
     return [
         f
         for r in rules
         if r.applies_to(program)
-        for f in evaluate(r, elements, document_text, pages)
+        for f in evaluate(r, elements, document_text, pages, linking)
     ]
 
 

@@ -6,8 +6,8 @@ from app.domain.rules import Element
 from app.services.config import ontology
 
 
-def E(id_, type_):
-    return Element(id_, type_, id_, 1)
+def E(id_, type_, content=None):
+    return Element(id_, type_, content or id_, 1)
 
 
 def graph(els):
@@ -15,7 +15,13 @@ def graph(els):
 
 
 def test_edges_follow_ontology():
-    g = graph([E("RQ1", "research_question"), E("O1", "objective"), E("M1", "method")])
+    g = graph(
+        [
+            E("RQ1", "research_question", "Bagaimana kemampuan representasi matematis siswa?"),
+            E("O1", "objective", "Mendeskripsikan kemampuan representasi matematis siswa."),
+            E("M1", "method"),
+        ]
+    )
     assert {(e.src, e.dst, e.type) for e in g.edges} == {
         ("RQ1", "O1", "addresses"),
         ("O1", "M1", "requires"),
@@ -49,3 +55,13 @@ def test_init_db_adds_new_nullable_column_to_old_table(tmp_path):
     assert "element_id" in cols
     with engine.connect() as c:  # data lama tetap ada
         assert c.execute(text("SELECT page FROM finding_evidence")).scalar() == 5
+
+
+def test_item_relation_links_only_matching_questions_and_objectives():
+    els = [
+        E("RQ1", "research_question", "Bagaimana emisi karbon dan konsumsi energi model BERT?"),
+        E("RQ2", "research_question", "Bagaimana persepsi guru terhadap kurikulum merdeka?"),
+        E("O1", "objective", "Mengukur emisi karbon dan konsumsi energi model BERT."),
+    ]
+    edges = {(e.src, e.dst) for e in graph(els).edges if e.type == "addresses"}
+    assert edges == {("RQ1", "O1")}

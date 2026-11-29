@@ -63,6 +63,17 @@ export function ProposalView({ version, unit, reload }: ProjectContext) {
   const filled = ontology.map.filter((t) => elements.some((e) => e.type === t));
   const selected = picked ?? filled[0] ?? ontology.map[0];
   const pages = [...new Set(elements.map((e) => e.page))].sort((a, b) => a - b);
+  // Pasangan per butir (mis. R1 ↔ T1) dari relasi berjenis "item" di ontologi.
+  const codeOf = new Map(numbered.map((n) => [n.el.id, n.code]));
+  const itemRelations = ontology.relations.filter((r) => r.granularity === "item");
+  const pairsOf = (el: (typeof elements)[number]): string[] | undefined => {
+    const rels = itemRelations.filter((r) => r.source === el.type || r.target === el.type);
+    if (!rels.length) return undefined;
+    const types = new Set(rels.map((r) => r.type));
+    return graph.edges
+      .filter((e) => types.has(e.type) && (e.src === el.id || e.dst === el.id))
+      .map((e) => codeOf.get(e.src === el.id ? e.dst : e.src) ?? "?");
+  };
   const where = unit === "section" ? w.form.section : w.form.page;
 
   async function add(body: { type: ElementType; content: string; quote: string; page: number }) {
@@ -148,7 +159,13 @@ export function ProposalView({ version, unit, reload }: ProjectContext) {
         {numbered.length ? (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {numbered.map((n) => (
-              <ElementCard key={n.el.id} item={n} info={types.get(n.el.type)} where={where} />
+              <ElementCard
+                key={n.el.id}
+                item={n}
+                info={types.get(n.el.type)}
+                where={where}
+                pairs={pairsOf(n.el)}
+              />
             ))}
           </div>
         ) : (

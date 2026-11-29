@@ -4,9 +4,11 @@ Tipe elemen, relasi, tabel dampak, label, dan kosakata judul bab adalah DATA (AG
 Engine di domain/ menerima objek ini sebagai parameter; services/config.py yang membaca file.
 """
 
-from typing import Self
+from typing import Literal, Self
 
 from pydantic import BaseModel, Field, model_validator
+
+from app.domain.linking import Linking
 
 
 class ElementType(BaseModel):
@@ -27,6 +29,8 @@ class Relation(BaseModel):
     target: str
     type: str
     gap_question: str | None = None
+    # "item": tepi per butir yang isinya berpasangan (domain/linking.py); "type": semua ke semua.
+    granularity: Literal["type", "item"] = "type"
 
 
 class ImpactCheck(BaseModel):
@@ -42,6 +46,8 @@ class Ontology(BaseModel):
     map: list[str] = Field(default_factory=list)
     # Latihan sidang dari memori topik; {title}, {reason}.
     rejected_topic_question: str | None = None
+    # Pencocokan per butir (rumusan masalah -> tujuan, dst.).
+    linking: Linking = Field(default_factory=Linking)
 
     @model_validator(mode="after")
     def _known_types(self) -> Self:

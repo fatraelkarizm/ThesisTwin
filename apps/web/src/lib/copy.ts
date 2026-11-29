@@ -165,6 +165,8 @@ export const copy = {
     panelCount: (n: number) => `${n} elemen terbaca`,
     panelEmpty: "Belum terbaca dari dokumen. Kalau bagian ini ada, tambahkan manual di bawah dengan kutipan aslinya.",
     cardsTitle: "Elemen terbaca",
+    pairedWith: (codes: string) => `Berpasangan dengan ${codes}`,
+    unpaired: "Belum terlihat pasangannya",
     aiRunning: "AI sedang membaca proposal di latar belakang. Elemen baru muncul otomatis begitu selesai (biasanya 1–2 menit).",
     aiFailed: "AI gagal membaca versi ini, jadi yang tampil hanya hasil dari judul bab. Coba Baca ulang dokumen nanti.",
     reextract: "Baca ulang dokumen",

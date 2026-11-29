@@ -171,7 +171,15 @@ export function TypePanel({ info, items, where }: TypePanelProps) {
 }
 
 /** Kartu satu elemen: kode, tipe, lokasi, isi, dan kutipan asli yang bisa dibuka. */
-export function ElementCard({ item, info, where }: { item: Numbered; info: TypeInfo | undefined; where: string }) {
+interface ElementCardProps {
+  item: Numbered;
+  info: TypeInfo | undefined;
+  where: string;
+  /** Kode butir pasangan dari relasi per butir (mis. R1 -> T1); undefined = jenis tanpa pasangan. */
+  pairs?: string[];
+}
+
+export function ElementCard({ item, info, where, pairs }: ElementCardProps) {
   const w = copy.workspace;
   const { el, code } = item;
   const { title, body } = splitTitle(el.content);
@@ -189,6 +197,11 @@ export function ElementCard({ item, info, where }: { item: Numbered; info: TypeI
       <div className="flex-1 px-4 py-3">
         {title ? <h3 className="text-base font-semibold leading-snug">{title}</h3> : null}
         <p className={`line-clamp-4 text-sm ${title ? "mt-1 text-muted" : ""}`}>{body}</p>
+        {pairs ? (
+          <p className={`mt-2 text-xs ${pairs.length ? "text-brand-strong" : "text-tone-warning-fg"}`}>
+            {pairs.length ? w.pairedWith(pairs.join(", ")) : w.unpaired}
+          </p>
+        ) : null}
       </div>
       <details className="border-t border-line px-4 py-2.5 text-sm">
         <summary className="cursor-pointer font-medium">{w.showQuote}</summary>

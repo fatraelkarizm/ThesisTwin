@@ -148,7 +148,8 @@ def run_check(
     page_texts = pages(version)
     text = "\n".join(page_texts.values())
     elements = _domain_elements(rows)
-    for rf in run(rules or load_rules(), elements, project.program, text, page_texts):
+    linking = config.ontology().linking
+    for rf in run(rules or load_rules(), elements, project.program, text, page_texts, linking):
         if (rf.rule_id, rf.why_flagged) in reviewed:
             continue
         evidence = [by_id[e.element] for e in rf.evidence if e.element in by_id]

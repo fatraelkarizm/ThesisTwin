@@ -6,6 +6,7 @@ Edge mengikuti relasi di config/ontology.yaml; celah = tipe yang diharapkan tida
 
 from dataclasses import dataclass, field
 
+from app.domain.linking import link_items
 from app.domain.ontology import Ontology
 from app.domain.rules import Element
 
@@ -40,5 +41,9 @@ def build_graph(elements: list[Element], ontology: Ontology) -> Graph:
         sources, targets = by_type.get(r.source, []), by_type.get(r.target, [])
         if sources and not targets:
             g.gaps.append(Gap(r.source, r.target, r.type))
-        g.edges += [Edge(s.id, t.id, r.type) for s in sources for t in targets]
+        if r.granularity == "item":  # hanya butir yang isinya berpasangan, bukan semua ke semua
+            links = link_items(sources, targets, ontology.linking)
+            g.edges += [Edge(link.src, link.dst, r.type) for link in links]
+        else:
+            g.edges += [Edge(s.id, t.id, r.type) for s in sources for t in targets]
     return g

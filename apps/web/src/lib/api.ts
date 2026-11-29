@@ -126,7 +126,7 @@ export interface TopicThreadOut {
 /** Ontologi dari server (apps/api/config/ontology.yaml): label, kode, dan urutan peta. */
 export interface OntologyOut {
   element_types: { id: ElementType; label: string; short: string; code: string; layer: number }[];
-  relations: { source: ElementType; target: ElementType; type: string }[];
+  relations: { source: ElementType; target: ElementType; type: string; granularity: "type" | "item" }[];
   map: ElementType[];
 }
 

@@ -16,5 +16,8 @@ def get_ontology() -> OntologyOut:
         )
         for t in ont.element_types
     ]
-    relations = [RelationOut(source=r.source, target=r.target, type=r.type) for r in ont.relations]
+    relations = [
+        RelationOut(source=r.source, target=r.target, type=r.type, granularity=r.granularity)
+        for r in ont.relations
+    ]
     return OntologyOut(element_types=types, relations=relations, map=ont.map)

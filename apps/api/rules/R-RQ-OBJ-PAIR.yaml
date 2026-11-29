@@ -1,0 +1,35 @@
+id: R-RQ-OBJ-PAIR
+priority: medium
+title: Rumusan masalah belum jelas dijawab tujuan yang mana
+why_flagged: >-
+  Ada tujuan penelitian, tetapi tidak ada satu pun yang memakai istilah kunci yang sama dengan
+  rumusan masalah ini, sehingga pasangannya sulit dikenali pembaca.
+suggested_clarification: Tujuan mana yang menjawab rumusan masalah ini, dan apakah istilahnya sudah sama?
+basis: >-
+  Tiap rumusan masalah dijawab oleh tujuan yang sepadan; istilah yang sama memudahkan pembaca
+  menelusuri pasangannya hingga ke analisis. Pencocokan memakai kemiripan kata dasar, sehingga
+  sinonim bisa terlewat. Perlu ditinjau dosen metodologi.
+references:
+  - "Creswell, J. W., & Creswell, J. D. (2018). Research design: Qualitative, quantitative, and mixed methods approaches (5th ed.). SAGE."
+source_types: [methodology]
+directions:
+  - option: "Tujuannya ada, tetapi memakai istilah lain"
+    implication: "Menyamakan istilah kunci membuat pasangan rumusan masalah dan tujuan langsung terlihat oleh pembaca dan penguji."
+  - option: "Rumusan masalah ini memang belum punya tujuan"
+    implication: "Tujuan baru perlu dipetakan juga ke data dan analisis di Bab III."
+  - option: "Rumusan masalah ini sebenarnya bagian dari rumusan lain"
+    implication: "Menggabungkannya mengurangi jumlah tujuan yang harus dijawab dan dianalisis."
+defense_question: "Rumusan masalah “{research_question}” dijawab oleh tujuan yang mana, dan bagaimana penguji bisa melihat hubungannya?"
+check:
+  kind: unpaired
+  source: {types: [research_question], label: rumusan masalah}
+  target: {types: [objective], label: tujuan}
+examples:
+  fires:
+    elements:
+      - {type: research_question, content: "Bagaimana persepsi guru terhadap kurikulum merdeka di sekolah dasar?", page: 4}
+      - {type: objective, content: "Mengukur kemampuan representasi matematis siswa kelas VIII.", page: 5}
+  quiet:
+    elements:
+      - {type: research_question, content: "Bagaimana kemampuan representasi matematis siswa kelas VIII?", page: 4}
+      - {type: objective, content: "Mendeskripsikan kemampuan representasi matematis siswa kelas VIII.", page: 5}

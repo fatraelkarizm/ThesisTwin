@@ -21,11 +21,11 @@ check:
   kind: required_sections
   sections:
     - {name: Latar Belakang, any_terms: [latar belakang, background]}
-    - {name: Rumusan Masalah, any_terms: [rumusan masalah, research question, pertanyaan penelitian]}
-    - {name: Tujuan Penelitian, any_terms: [tujuan penelitian, research objective]}
+    - {name: Rumusan Masalah, any_terms: [rumusan masalah, research question, pertanyaan penelitian], satisfied_by_types: [research_question]}
+    - {name: Tujuan Penelitian, any_terms: [tujuan penelitian, research objective], satisfied_by_types: [objective]}
     - {name: Manfaat Penelitian, any_terms: [manfaat penelitian, kegunaan penelitian]}
     - {name: Kajian Pustaka, any_terms: [kajian pustaka, tinjauan pustaka, kajian teori, landasan teori, literature review]}
-    - {name: Metode Penelitian, any_terms: [metode penelitian, metodologi penelitian, research method, iii metode, iii metodologi]}
+    - {name: Metode Penelitian, any_terms: [metode penelitian, metodologi penelitian, research method, iii metode, iii metodologi], satisfied_by_types: [method]}
 examples:
   fires:
     document_text: "BAB I PENDAHULUAN Latar Belakang ... Rumusan Masalah ... BAB III Metode Penelitian ..."

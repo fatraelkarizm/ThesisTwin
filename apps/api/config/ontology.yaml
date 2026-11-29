@@ -63,12 +63,27 @@ map: [research_question, objective, method, variable, population, instrument, an
 # {title} = judul temuan, {reason} = alasan terakhir mahasiswa di utas.
 rejected_topic_question: "Kamu pernah menolak temuan “{title}” dengan alasan: “{reason}”. Bagaimana kamu menjelaskan alasan itu bila penguji menanyakannya?"
 
+# Pencocokan per butir (domain/linking.py): rumusan masalah ke tujuan, dst. Kata umum di bawah
+# diabaikan agar pasangan ditentukan oleh istilah khas penelitian, bukan kata tanya/penghubung.
+linking:
+  min_shared: 2
+  min_score: 0.12
+  relative_to_best: 0.5
+  stopwords: [
+    bagaimana, apakah, manakah, seberapa, adakah, mengapa,
+    yang, dengan, terhadap, dalam, untuk, pada, dari, oleh, serta, antara, tanpa, setelah,
+    sebelum, secara, melalui, kepada, sebagai, dapat, akan, adalah, yaitu, tersebut, setiap,
+    penelitian, peneliti, skripsi, proposal, studi, terdapat, memiliki, tetap, paling, segi,
+    mengetahui, mendeskripsikan, menganalisis, mengidentifikasi, menentukan, menguji, memberikan
+  ]
+
 # Rantai dependency utama proposal. Urutan = urutan pemeriksaan celah.
 # gap_question: pertanyaan sidang bila `source` ada tetapi `target` tidak ada sama sekali.
 relations:
   - source: research_question
     target: objective
     type: addresses
+    granularity: item  # RM 2 -> T2 berdasarkan istilah yang sama, bukan ke semua tujuan
     gap_question: Tujuan apa yang menjawab rumusan masalah Anda?
   - source: objective
     target: variable
