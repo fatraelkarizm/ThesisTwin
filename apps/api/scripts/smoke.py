@@ -15,10 +15,20 @@ from tests.test_pdf import _pdf
 
 API = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8000"
 results: list[tuple[str, bool, str]] = []
+TOKENS: list[str] = []  # kunci akses proyek yang dibuat uji asap ini (ADR-006)
 
 
-def call(method: str, path: str, body=None, file: tuple[str, bytes] | None = None, raw=False):
+def call(
+    method: str,
+    path: str,
+    body=None,
+    file: tuple[str, bytes] | None = None,
+    raw=False,
+    key: bool = True,
+):
     headers, data = {}, None
+    if key and TOKENS:
+        headers["X-Project-Token"] = ",".join(TOKENS)
     if file:
         b = uuid.uuid4().hex
         data = (
@@ -79,6 +89,9 @@ def main() -> int:
         "POST", "/projects", {"title": "[UJI ASAP] Proposal sintetis", "program": "matematika"}
     )
     pid = p["id"]
+    TOKENS.append(p["access_token"])
+    s, _ = call("GET", f"/projects/{pid}", key=False)
+    check("Proyek tertutup tanpa kunci akses", s == 403, f"status {s}")
     s, _ = call("POST", f"/projects/{pid}/documents", file=("p.pdf", _pdf(["x"])))
     check("Unggah ditolak tanpa consent", s == 403, f"status {s}")
     call("POST", f"/projects/{pid}/consent")
