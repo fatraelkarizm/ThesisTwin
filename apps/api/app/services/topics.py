@@ -10,6 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models import DocumentVersion, ElementRow, FindingRow, TopicNoteRow, TopicRow
+from app.domain.stress import Defended
 from app.domain.topics import topic_key
 from app.services.findings import FindingNotFound
 
@@ -114,6 +115,32 @@ def write_note(
     note = add_note(session, topic.id, author, "note", text, version_no(session, f.version_id))
     session.commit()
     return note
+
+
+def defended_topics(session: Session, project_id: str) -> list[Defended]:
+    """Topik yang keputusan terakhirnya "ditolak" dan punya alasan dari mahasiswa."""
+    out: list[Defended] = []
+    for topic in session.scalars(select(TopicRow).where(TopicRow.project_id == project_id)):
+        latest = session.execute(
+            select(FindingRow.status)
+            .join(DocumentVersion, DocumentVersion.id == FindingRow.version_id)
+            .where(FindingRow.topic_id == topic.id)
+            .order_by(DocumentVersion.version_no.desc())
+        ).first()
+        if latest is None or latest[0] != "rejected":
+            continue
+        reason = session.scalar(
+            select(TopicNoteRow.text)
+            .where(
+                TopicNoteRow.topic_id == topic.id,
+                TopicNoteRow.author == "student",
+                TopicNoteRow.kind == "note",
+            )
+            .order_by(TopicNoteRow.id.desc())
+        )
+        if reason:
+            out.append(Defended(topic.id, topic.title, reason))
+    return out
 
 
 def previous_decision(

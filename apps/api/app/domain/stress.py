@@ -4,7 +4,7 @@ Tautan terlemah graph -> 3–5 pertanyaan penguji. Deterministik: pemilihan deng
 dijelaskan, pertanyaan dari templat. Pertanyaan tidak pernah berisi jawabannya.
 """
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
 from app.domain.graph import Graph
@@ -23,6 +23,15 @@ class FindingRef:
     priority: str
     status: str
     element_ids: list[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class Defended:
+    """Temuan yang ditolak mahasiswa beserta alasannya (memori topik)."""
+
+    topic_id: str
+    title: str
+    reason: str
 
 
 @dataclass(frozen=True)
@@ -57,6 +66,7 @@ def stress_questions(
     findings: list[FindingRef],
     ontology: Ontology,
     rule_questions: Mapping[str, str],
+    defended: Sequence[Defended] = (),
 ) -> list[Question]:
     """`rule_questions`: id aturan -> templat pertanyaan sidang (field `defense_question` di
     rules/*.yaml). Templat celah & dasar datang dari ontologi."""
@@ -98,6 +108,18 @@ def stress_questions(
                     score=2,
                 )
             )
+    template = ontology.rejected_topic_question
+    for d in defended if template else ():
+        out.append(
+            Question(
+                key=f"defense:{d.topic_id}",
+                kind="defense",
+                text=template.format(title=_short(d.title, 80), reason=_short(d.reason, 160)),
+                reason="Dari memori topik: temuan ini kamu tolak, dan penguji bisa menanyakannya.",
+                element_ids=(),
+                score=3,
+            )
+        )
     for e in els:
         if not e.verified:
             out.append(

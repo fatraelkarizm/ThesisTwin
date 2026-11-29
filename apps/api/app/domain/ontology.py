@@ -40,6 +40,8 @@ class Ontology(BaseModel):
     impact: dict[str, list[ImpactCheck]] = Field(default_factory=dict)
     # Urutan kotak di peta penelitian (UI).
     map: list[str] = Field(default_factory=list)
+    # Latihan sidang dari memori topik; {title}, {reason}.
+    rejected_topic_question: str | None = None
 
     @model_validator(mode="after")
     def _known_types(self) -> Self:

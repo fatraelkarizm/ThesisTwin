@@ -36,7 +36,8 @@ def test_findings_are_questions_not_verdicts(rule: Rule):
     assert not has_term(rule.title, ["salah", "keliru", "gagal", "tidak valid"])
 
 
-VERDICT_TERMS = ["bagus", "jelek", "buruk", "salah", "benar", "keliru", "gagal", "tidak valid"]
+from app.domain.guardrails import VERDICT_TERMS  # noqa: E402
+
 # Arah = pilihan yang bisa dieksplorasi, bukan perintah. Kalimat perintah di awal opsi ditolak.
 IMPERATIVE_START = [
     "hapus", "ganti", "tambahkan", "pilih", "tulis", "buat", "tentukan", "pindahkan",

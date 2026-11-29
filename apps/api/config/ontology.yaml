@@ -59,6 +59,10 @@ element_types:
 # Urutan kotak di peta penelitian halaman Isi Proposal (alur baca Bab I -> Bab III).
 map: [research_question, objective, method, variable, population, instrument, analysis]
 
+# Latihan sidang dari memori topik: temuan yang ditolak mahasiswa beserta alasannya.
+# {title} = judul temuan, {reason} = alasan terakhir mahasiswa di utas.
+rejected_topic_question: "Kamu pernah menolak temuan “{title}” dengan alasan: “{reason}”. Bagaimana kamu menjelaskan alasan itu bila penguji menanyakannya?"
+
 # Rantai dependency utama proposal. Urutan = urutan pemeriksaan celah.
 # gap_question: pertanyaan sidang bila `source` ada tetapi `target` tidak ada sama sekali.
 relations:

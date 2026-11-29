@@ -101,3 +101,20 @@ def test_deleting_project_deletes_its_topics(client):  # noqa: F811
     session = next(app.dependency_overrides[get_session]())
     assert session.query(TopicRow).count() == 0
     assert session.query(TopicNoteRow).count() == 0
+
+
+def test_rejection_reason_becomes_a_defense_question(client):  # noqa: F811
+    pid = client.post("/projects", json={"title": "S", "program": "matematika"}).json()["id"]
+    client.post(f"/projects/{pid}/consent")
+    v1 = _upload(client, pid, _doc(RQ1))
+    (f1,) = _rq_obj(client, v1)
+    client.post(
+        f"/findings/{f1['id']}/status",
+        json={"target": "rejected", "note": "Tujuan ada di subbab Sasaran."},
+    )
+    v2 = _upload(client, pid, _doc(RQ1, "Catatan revisi."))  # temuan tidak muncul lagi di v2
+    qs = client.post(f"/versions/{v2}/stress-test").json()
+    defense = [q for q in qs if q["kind"] == "defense"]
+    assert len(defense) == 1
+    assert "Tujuan ada di subbab Sasaran." in defense[0]["text"]
+    assert defense[0]["text"].rstrip().endswith("?")

@@ -5,7 +5,7 @@ from fastapi.responses import JSONResponse
 
 from app.domain.status import InvalidTransition
 from app.services import documents as docs
-from app.services import privacy, review, share
+from app.services import explain, privacy, review, share
 from app.services import stress as stress_svc
 from app.services.findings import FindingNotFound
 
@@ -30,6 +30,14 @@ _MAP: dict[type[Exception], tuple[int, str]] = {
         "File tidak bisa dibaca. Coba ekspor ulang.",
     ),
     InvalidTransition: (status.HTTP_409_CONFLICT, "Perubahan status ini tidak diizinkan."),
+    explain.LLMUnavailable: (
+        status.HTTP_503_SERVICE_UNAVAILABLE,
+        "Penjelasan AI belum aktif: LLM belum dikonfigurasi.",
+    ),
+    explain.ExplanationFailed: (
+        status.HTTP_502_BAD_GATEWAY,
+        "AI belum bisa memberi penjelasan yang memenuhi aturan. Coba lagi nanti.",
+    ),
 }
 
 

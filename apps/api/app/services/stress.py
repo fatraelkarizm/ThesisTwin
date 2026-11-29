@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import AuditLog, StressQuestionRow
 from app.domain.stress import FindingRef, stress_questions
-from app.services import config, review
+from app.services import config, review, topics
 from app.services.rules import rule_meta
 
 
@@ -62,7 +62,9 @@ def generate(
     ]
     position = len(kept)
     questions = {r.id: r.defense_question for r in rule_meta().values() if r.defense_question}
-    for q in stress_questions(graph, refs, config.ontology(), questions):
+    project_id = review.get_version(session, version_id).document.project_id
+    defended = topics.defended_topics(session, project_id)
+    for q in stress_questions(graph, refs, config.ontology(), questions, defended):
         if q.key in kept:
             continue
         session.add(

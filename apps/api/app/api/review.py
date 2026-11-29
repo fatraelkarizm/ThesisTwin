@@ -25,7 +25,7 @@ from app.schemas.review import (
     TopicOut,
     TopicThreadOut,
 )
-from app.services import pipeline, share, topics
+from app.services import explain, pipeline, share, topics
 from app.services import review as svc
 from app.services import stress as stress_svc
 from app.services.findings import change_status
@@ -107,6 +107,12 @@ def topic_thread(
 @router.get("/findings/{finding_id}/topic")
 def finding_topic(finding_id: str, session: SessionDep) -> TopicThreadOut:
     return topic_thread(session, finding_id)
+
+
+@router.post("/findings/{finding_id}/explain", status_code=status.HTTP_201_CREATED)
+def explain_finding(finding_id: str, session: SessionDep) -> NoteOut:
+    """Penjelasan AI yang membaca utas topik; disimpan di utas sebagai catatan berlabel AI."""
+    return NoteOut.model_validate(explain.explain(session, finding_id))
 
 
 @router.post("/findings/{finding_id}/notes", status_code=status.HTTP_201_CREATED)
