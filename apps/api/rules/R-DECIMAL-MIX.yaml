@@ -38,3 +38,4 @@ examples:
     document_text: "Taraf signifikansi 0,05 dan rata-rata 0,73. Output: p = 0.012, r = 0.45."
   quiet:
     document_text: "Subbab 3.1 dan 3.2; biaya Rp10.000; taraf signifikansi 0,05 dan 0,01."
+guideline_terms: [penulisan angka, bilangan desimal]

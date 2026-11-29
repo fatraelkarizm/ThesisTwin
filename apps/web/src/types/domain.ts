@@ -31,6 +31,7 @@ export interface Finding {
   aiGenerated: boolean;
   basis?: string; // dasar aturan
   references?: string[]; // rujukan akademik (APA)
+  guidelineRefs?: { page: number; snippet: string }[]; // halaman panduan prodi yang memuat istilah aturan
   sourceTypes?: SourceType[];
   directions?: Direction[]; // arah yang bisa dieksplorasi, bukan vonis atau teks skripsi
 }

@@ -46,6 +46,11 @@ class EvidenceOut(BaseModel):
     page: int
 
 
+class GuidelineRefOut(BaseModel):
+    page: int
+    snippet: str
+
+
 class FindingOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -60,6 +65,7 @@ class FindingOut(BaseModel):
     ai_generated: bool
     evidence: list[EvidenceOut]
     topic_id: str | None = None  # utas memori lintas versi
+    guideline_refs: list[GuidelineRefOut] = []  # halaman panduan prodi yang relevan
     basis: str | None = None  # dasar aturan (dari rules/*.yaml)
     references: list[str] = []
     source_types: list[str] = []

@@ -65,6 +65,7 @@ export interface FindingApi {
   status: Status;
   ai_generated: boolean;
   evidence: { element: string; document: string; page: number }[];
+  guideline_refs?: { page: number; snippet: string }[];
   basis: string | null;
   references: string[];
   source_types: SourceType[];
@@ -187,6 +188,7 @@ export function toFinding(f: FindingApi, unit: "page" | "section"): Finding {
     aiGenerated: f.ai_generated,
     basis: f.basis ?? undefined,
     references: f.references ?? [],
+    guidelineRefs: f.guideline_refs ?? [],
     sourceTypes: f.source_types ?? [],
     directions: f.directions ?? [],
   };

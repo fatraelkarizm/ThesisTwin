@@ -106,3 +106,16 @@ describe("FindingCard evidence", () => {
     expect(errors.filter((e) => String(e).includes("same key"))).toHaveLength(0);
   });
 });
+
+describe("FindingGuidance panduan prodi", () => {
+  it("menampilkan halaman panduan dan potongannya", async () => {
+    const { FindingGuidance } = await import("./FindingGuidance");
+    render(
+      <FindingGuidance
+        finding={{ directions: [], guidelineRefs: [{ page: 12, snippet: "tujuan penelitian wajib menjawab rumusan masalah" }] }}
+      />,
+    );
+    expect(screen.getByText(copy.guidelineTitle)).toBeInTheDocument();
+    expect(screen.getByText(copy.guidelinePage(12))).toBeInTheDocument();
+  });
+});

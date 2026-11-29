@@ -211,6 +211,8 @@ class Rule(BaseModel):
     # Pertanyaan penguji untuk Defense Stress-Test bila temuan aturan ini terbuka.
     # {<tipe elemen>} diisi isi elemen terkait, mis. {method}.
     defense_question: str | None = None
+    # Istilah yang dicari di panduan prodi (config/guidelines) untuk rujukan halaman temuan.
+    guideline_terms: list[str] = Field(default_factory=list)
 
     def applies_to(self, program: str) -> bool:
         return self.enabled and ("*" in self.programs or program in self.programs)

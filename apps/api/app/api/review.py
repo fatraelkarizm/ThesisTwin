@@ -2,9 +2,10 @@ from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Depends, status
 from fastapi.responses import PlainTextResponse
-from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.orm import Session, object_session, sessionmaker
 
 from app.api.deps import project_access
+from app.db.models import Project
 from app.db.session import get_session, get_session_factory
 from app.domain.brief import Brief, render_text
 from app.domain.comments import CommentStatus
@@ -21,6 +22,7 @@ from app.schemas.review import (
     GraphEdge,
     GraphGap,
     GraphOut,
+    GuidelineRefOut,
     NoteIn,
     NoteOut,
     ShareOut,
@@ -29,7 +31,7 @@ from app.schemas.review import (
     TopicOut,
     TopicThreadOut,
 )
-from app.services import config, explain, feedback, pipeline, share, topics
+from app.services import config, explain, feedback, guidelines, pipeline, share, topics
 from app.services import review as svc
 from app.services import stress as stress_svc
 from app.services.findings import change_status
@@ -44,6 +46,13 @@ def _finding_out(row) -> FindingOut:
     if rule:
         out.basis, out.references = rule.basis, rule.references
         out.source_types, out.directions = list(rule.source_types), rule.directions
+        session = object_session(row)
+        project = session.get(Project, row.project_id) if session and row.project_id else None
+        if project:
+            out.guideline_refs = [
+                GuidelineRefOut(page=r.page, snippet=r.snippet)
+                for r in guidelines.refs_for(project.program, rule, row.title)
+            ]
     return out
 
 

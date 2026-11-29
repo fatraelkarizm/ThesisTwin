@@ -40,3 +40,4 @@ examples:
     document_text: "Penelitian sebelumnya [1], [2] menunjukkan hal ini. Menurut Sugiyono (2019) dan (Creswell & Creswell, 2018)."
   quiet:
     document_text: "Penelitian sebelumnya [1], [2] menunjukkan hal ini [3]. Interval [0, 1] dipakai."
+guideline_terms: [daftar pustaka, kutipan, sitasi]

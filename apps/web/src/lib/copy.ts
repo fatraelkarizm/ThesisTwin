@@ -24,6 +24,8 @@ export const copy = {
     publication_style: "Gaya publikasi",
   },
   guidanceSummary: (n: number) => (n > 0 ? `${n} arah yang bisa dieksplorasi · landasan` : "Landasan aturan"),
+  guidelineTitle: "Panduan prodi",
+  guidelinePage: (page: number) => `hal. ${page}`,
   referencesTitle: (n: number) => `Rujukan akademik (${n})`,
   referencesNote: "Verifikasi halaman dan edisi di sumber aslinya sebelum dikutip.",
   whyFlagged: "Mengapa muncul",
