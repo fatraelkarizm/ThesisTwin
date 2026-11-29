@@ -18,18 +18,18 @@ Guardrail yang tetap berlaku ([AGENTS.md](../../AGENTS.md) §3): LLM tidak memut
 5. **Konteks minimum** ([`llm_chunks`](../../apps/api/app/domain/structure.py)): teks dikirim mulai judul bab pertama (`body_start_headings`, sampul & lembar pengesahan memuat nama/NIM/pembimbing tidak dikirim), daftar isi dilewati, berhenti di judul daftar pustaka, dipecah per ≤ 30.000 karakter. NIM, telepon, dan email diredaksi sebelum dikirim. Semua batas ada di [config/extraction.yaml](../../apps/api/config/extraction.yaml).
 6. **Gagal = jatuh ke judul bab.** Error jaringan, kunci, kuota, atau format tidak menggagalkan unggahan; audit mencatat `failed: true`. Pesan error tidak memuat isi respons provider.
 7. **Test tidak pernah memanggil LLM sungguhan:** `tests/conftest.py` mematikan klien untuk semua test; test LLM memakai klien palsu.
-
 8. **Penjelasan temuan (2026-11-29).** `POST /findings/{id}/explain` memakai adapter yang sama: LLM membaca temuan, kutipan bukti, dan utas memori topiknya (catatan mahasiswa/dosen, keputusan sebelumnya), semua diredaksi, lalu mengembalikan penjelasan singkat dan 1–3 pertanyaan. Keluaran yang bukan pertanyaan atau memuat kata vonis ([guardrails.py](../../apps/api/app/domain/guardrails.py)) ditolak. Hasil disimpan di utas sebagai catatan berlabel AI dan hanya dibuat atas permintaan mahasiswa.
 
 ## Konsekuensi
 
 - Proposal dengan judul bab tidak baku tetap bisa terbaca, dengan biaya token per unggahan (sekitar 18.000 karakter untuk proposal 16 halaman, 53.000 karakter untuk 41 halaman).
 - Nama orang di isi proposal (mis. nama sekolah atau responden yang disebut di Bab III) **tidak** diredaksi otomatis; hanya NIM, telepon, email.
-- Belum ada pengukuran akurasi LLM vs judul bab; target 80% di abstrak tetap hipotesis sampai gold set dan protokol di [baseline-audit](../feedback/baseline-audit.md) dijalankan.
+- Akurasi baru diukur pada 3 proposal **sintetis** ([laporan](../reports/2026-11-29-eval-ekstraksi-llm.md)): F1 0,59 → 0,94. Target 80% di abstrak tetap hipotesis sampai gold set proposal nyata berizin dan protokol di [baseline-audit](../feedback/baseline-audit.md) dijalankan.
+- Gateway di belakang Cloudflare menolak User-Agent bawaan Python; adapter mengirim `ThesisTwin/0.1`.
 
 ## Terbuka (harus dijawab sebelum memproses proposal asli peserta)
 
-- [ ] **Kunci API valid.** Kunci di `.env` saat ADR ini ditulis ditolak gateway (`invalid API key`).
-- [ ] **Nama model** yang dipakai dan harganya per token (isi `LLM_MODEL`).
+- [x] **Kunci API valid** (diganti 2026-11-29; kunci pertama ditolak gateway).
+- [x] **Model:** `deepseek-v4-flash-0731` (`LLM_MODEL`). Harga per token belum dicatat; satu panggilan uji kecil tercatat USD 0,0000034.
 - [ ] **Kebijakan data tokenizer.id:** apakah prompt disimpan, berapa lama, dipakai melatih model, dan ke provider mana diteruskan. README menyatakan hal ini "masih perlu diverifikasi".
 - [ ] Anggaran token per bulan dan batas per unggahan.
