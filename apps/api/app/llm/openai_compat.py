@@ -62,6 +62,8 @@ class OpenAICompatClient:
             headers={
                 "Authorization": f"Bearer {self.api_key}",
                 "Content-Type": "application/json",
+                # User-Agent bawaan urllib diblokir sebagian gateway (Cloudflare error 1010).
+                "User-Agent": "ThesisTwin/0.1",
             },
             method="POST",
         )

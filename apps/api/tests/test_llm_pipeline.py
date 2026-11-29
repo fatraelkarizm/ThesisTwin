@@ -126,13 +126,19 @@ def test_adapter_sends_openai_compatible_request():
     seen = {}
 
     def opener(req, timeout):
-        seen.update(url=req.full_url, auth=req.headers["Authorization"], body=json.loads(req.data))
+        seen.update(
+            url=req.full_url,
+            auth=req.headers["Authorization"],
+            agent=req.get_header("User-agent"),
+            body=json.loads(req.data),
+        )
         return _Res({"choices": [{"message": {"content": '{"elements": []}'}}]})
 
     c = OpenAICompatClient("https://llm.example/v1/", "k-123", "model-x", opener=opener)
     assert c.complete_json("halo") == '{"elements": []}'
     assert seen["url"] == "https://llm.example/v1/chat/completions"
     assert seen["auth"] == "Bearer k-123"
+    assert seen["agent"] == "ThesisTwin/0.1"  # bukan Python-urllib (diblokir Cloudflare)
     assert seen["body"]["model"] == "model-x" and seen["body"]["temperature"] == 0
     assert seen["body"]["response_format"] == {"type": "json_object"}
 
