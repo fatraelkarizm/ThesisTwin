@@ -27,7 +27,7 @@ check:
     any_terms: [pengaruh, berpengaruh, mempengaruhi, memengaruhi, dampak, efek, efektivitas, menyebabkan, impact, effect, effectiveness, cause]
   b:
     types: [method]
-    any_terms: [one group, satu kelompok, pre test post test, pretest posttest, tanpa kelompok kontrol, cross sectional, survei satu kali, korelasi, correlational, korelasional]
+    any_terms: [one group, satu kelompok, tanpa kelompok kontrol, cross sectional, survei satu kali, korelasi, correlational, korelasional]
 examples:
   fires:
     elements:

@@ -153,3 +153,16 @@ def test_invalid_regex_rejected():
                 "patterns": [{"name": "a", "regex": "("}, {"name": "b", "regex": "x"}],
             }
         )
+
+
+def test_pretest_posttest_with_control_group_is_not_flagged_as_weak_causal_design():
+    # Ditemukan benchmark kesalahan tanam: "pretest-posttest control group design" adalah desain
+    # eksperimen dengan kelompok kontrol, bukan one-group.
+    rule = next(r for r in load_rules() if r.id == "R-CAUSAL-01")
+    elements = [
+        Element("rq", "research_question", "Bagaimana efektivitas GeoGebra terhadap spasial?", 3),
+        Element("m", "method", "Kuasi eksperimen pretest-posttest control group design.", 8),
+    ]
+    assert evaluate(rule, elements) == []
+    one_group = Element("m", "method", "Desain one group pretest posttest.", 8)
+    assert evaluate(rule, [elements[0], one_group])

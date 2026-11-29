@@ -1,0 +1,123 @@
+{
+ "label": "DATA SIMULASI. Proposal bangkitan dengan kesalahan tanam; lihat apps/api/scripts/eval_consistency.py.",
+ "proposals": [
+  {
+   "id": "A-bersih",
+   "seeded": [],
+   "pages": {
+    "3": "I PENDAHULUAN\n1.1 Latar Belakang\nKemampuan pemecahan masalah siswa masih rendah menurut hasil asesmen sekolah, sehingga perlu pembelajaran yang lebih aktif.\n1.2 Rumusan Masalah\nRumusan masalah penelitian ini adalah:\n1. Bagaimana pengaruh model Problem Based Learning terhadap kemampuan pemecahan masalah matematis siswa kelas VIII?\n2. Bagaimana perbedaan kemampuan pemecahan masalah matematis antara kelas Problem Based Learning dan kelas pembelajaran langsung?\n1.3 Tujuan Penelitian\nTujuan penelitian ini adalah:\n1. Menguji pengaruh model Problem Based Learning terhadap kemampuan pemecahan masalah matematis siswa kelas VIII.\n2. Membandingkan kemampuan pemecahan masalah matematis antara kelas Problem Based Learning dan kelas pembelajaran langsung.\n1.4 Manfaat Penelitian\nHasil penelitian diharapkan menjadi bahan pertimbangan guru.",
+    "5": "II KAJIAN PUSTAKA\n2.1 Landasan Teori\nPembelajaran berbasis masalah melatih penalaran (Arends, 2012). Penelitian lain menunjukkan hasil serupa (Hmelo-Silver, 2004).",
+    "8": "III METODE PENELITIAN\n3.1 Desain Penelitian\nPenelitian ini memakai desain kuasi eksperimen nonequivalent control group dengan kelas eksperimen dan kelas kontrol.\n3.2 Variabel Penelitian\nVariabel bebas dalam penelitian ini adalah model Problem Based Learning. Variabel terikat dalam penelitian ini adalah kemampuan pemecahan masalah matematis.\n3.3 Populasi dan Sampel\nPopulasi penelitian adalah siswa kelas VIII di dua SMP negeri, dan dua kelas dipilih secara acak sebagai sampel.\n3.4 Instrumen Penelitian\nInstrumen penelitian berupa tes uraian kemampuan pemecahan masalah sebanyak lima butir yang telah divalidasi ahli.\n3.5 Teknik Analisis Data\nAnalisis data membandingkan rata-rata skor kedua kelas menggunakan uji t sampel independen setelah uji normalitas.\n3.6 Keterbatasan dan Validitas\nAncaman validitas seperti perbedaan kemampuan awal dikendalikan dengan prates dan analisis kovarians."
+   }
+  },
+  {
+   "id": "B-bersih",
+   "seeded": [],
+   "pages": {
+    "3": "I PENDAHULUAN\n1.1 Latar Belakang\nKemampuan visualisasi spasial siswa masih rendah menurut hasil asesmen sekolah, sehingga perlu pembelajaran yang lebih aktif.\n1.2 Rumusan Masalah\nRumusan masalah penelitian ini adalah:\n1. Bagaimana efektivitas pembelajaran berbantuan GeoGebra terhadap kemampuan visualisasi spasial siswa kelas X?\n2. Bagaimana respons siswa kelas X terhadap pembelajaran geometri berbantuan GeoGebra?\n1.3 Tujuan Penelitian\nTujuan penelitian ini adalah:\n1. Menguji efektivitas pembelajaran berbantuan GeoGebra terhadap kemampuan visualisasi spasial siswa kelas X.\n2. Mendeskripsikan respons siswa kelas X terhadap pembelajaran geometri berbantuan GeoGebra.\n1.4 Manfaat Penelitian\nHasil penelitian diharapkan menjadi bahan pertimbangan guru.",
+    "5": "II KAJIAN PUSTAKA\n2.1 Landasan Teori\nGeoGebra membantu siswa melihat hubungan antarbangun (Hohenwarter, 2008). Hasil serupa dilaporkan di SMA (Zengin, 2012).",
+    "8": "III METODE PENELITIAN\n3.1 Desain Penelitian\nPenelitian ini memakai desain kuasi eksperimen pretest-posttest control group design dengan satu kelas eksperimen dan satu kelas kontrol.\n3.2 Variabel Penelitian\nVariabel bebas dalam penelitian ini adalah pembelajaran berbantuan GeoGebra. Variabel terikat dalam penelitian ini adalah kemampuan visualisasi spasial.\n3.3 Populasi dan Sampel\nPopulasi penelitian adalah siswa kelas X di tiga SMA negeri, dengan sampel dua kelas yang dipilih acak berkelompok.\n3.4 Instrumen Penelitian\nInstrumen berupa tes visualisasi spasial dua puluh butir dan angket respons siswa.\n3.5 Teknik Analisis Data\nAnalisis membandingkan rata-rata skor N-gain kedua kelas dengan uji t, lalu respons siswa dianalisis secara deskriptif.\n3.6 Keterbatasan dan Validitas\nAncaman validitas internal seperti efek prates dicatat dan dikendalikan dengan jeda waktu yang sama di kedua kelas."
+   }
+  },
+  {
+   "id": "A-causal",
+   "seeded": [
+    "causal_design"
+   ],
+   "pages": {
+    "3": "I PENDAHULUAN\n1.1 Latar Belakang\nKemampuan pemecahan masalah siswa masih rendah menurut hasil asesmen sekolah, sehingga perlu pembelajaran yang lebih aktif.\n1.2 Rumusan Masalah\nRumusan masalah penelitian ini adalah:\n1. Bagaimana pengaruh model Problem Based Learning terhadap kemampuan pemecahan masalah matematis siswa kelas VIII?\n2. Bagaimana perbedaan kemampuan pemecahan masalah matematis antara kelas Problem Based Learning dan kelas pembelajaran langsung?\n1.3 Tujuan Penelitian\nTujuan penelitian ini adalah:\n1. Menguji pengaruh model Problem Based Learning terhadap kemampuan pemecahan masalah matematis siswa kelas VIII.\n2. Membandingkan kemampuan pemecahan masalah matematis antara kelas Problem Based Learning dan kelas pembelajaran langsung.\n1.4 Manfaat Penelitian\nHasil penelitian diharapkan menjadi bahan pertimbangan guru.",
+    "5": "II KAJIAN PUSTAKA\n2.1 Landasan Teori\nPembelajaran berbasis masalah melatih penalaran (Arends, 2012). Penelitian lain menunjukkan hasil serupa (Hmelo-Silver, 2004).",
+    "8": "III METODE PENELITIAN\n3.1 Desain Penelitian\nPenelitian ini memakai desain one group pretest posttest tanpa kelompok kontrol.\n3.2 Variabel Penelitian\nVariabel bebas dalam penelitian ini adalah model Problem Based Learning. Variabel terikat dalam penelitian ini adalah kemampuan pemecahan masalah matematis.\n3.3 Populasi dan Sampel\nPopulasi penelitian adalah siswa kelas VIII di dua SMP negeri, dan dua kelas dipilih secara acak sebagai sampel.\n3.4 Instrumen Penelitian\nInstrumen penelitian berupa tes uraian kemampuan pemecahan masalah sebanyak lima butir yang telah divalidasi ahli.\n3.5 Teknik Analisis Data\nAnalisis data membandingkan rata-rata skor kedua kelas menggunakan uji t sampel independen setelah uji normalitas.\n3.6 Keterbatasan dan Validitas\nAncaman validitas dicatat dalam bagian keterbatasan."
+   }
+  },
+  {
+   "id": "B-rq",
+   "seeded": [
+    "rq_unanswered"
+   ],
+   "pages": {
+    "3": "I PENDAHULUAN\n1.1 Latar Belakang\nKemampuan visualisasi spasial siswa masih rendah menurut hasil asesmen sekolah, sehingga perlu pembelajaran yang lebih aktif.\n1.2 Rumusan Masalah\nRumusan masalah penelitian ini adalah:\n1. Bagaimana efektivitas pembelajaran berbantuan GeoGebra terhadap kemampuan visualisasi spasial siswa kelas X?\n2. Bagaimana respons siswa kelas X terhadap pembelajaran geometri berbantuan GeoGebra?\n3. Bagaimana persepsi guru terhadap penerapan kurikulum merdeka di sekolah?\n1.3 Tujuan Penelitian\nTujuan penelitian ini adalah:\n1. Menguji efektivitas pembelajaran berbantuan GeoGebra terhadap kemampuan visualisasi spasial siswa kelas X.\n2. Mendeskripsikan respons siswa kelas X terhadap pembelajaran geometri berbantuan GeoGebra.\n1.4 Manfaat Penelitian\nHasil penelitian diharapkan menjadi bahan pertimbangan guru.",
+    "5": "II KAJIAN PUSTAKA\n2.1 Landasan Teori\nGeoGebra membantu siswa melihat hubungan antarbangun (Hohenwarter, 2008). Hasil serupa dilaporkan di SMA (Zengin, 2012).",
+    "8": "III METODE PENELITIAN\n3.1 Desain Penelitian\nPenelitian ini memakai desain kuasi eksperimen pretest-posttest control group design dengan satu kelas eksperimen dan satu kelas kontrol.\n3.2 Variabel Penelitian\nVariabel bebas dalam penelitian ini adalah pembelajaran berbantuan GeoGebra. Variabel terikat dalam penelitian ini adalah kemampuan visualisasi spasial.\n3.3 Populasi dan Sampel\nPopulasi penelitian adalah siswa kelas X di tiga SMA negeri, dengan sampel dua kelas yang dipilih acak berkelompok.\n3.4 Instrumen Penelitian\nInstrumen berupa tes visualisasi spasial dua puluh butir dan angket respons siswa.\n3.5 Teknik Analisis Data\nAnalisis membandingkan rata-rata skor N-gain kedua kelas dengan uji t, lalu respons siswa dianalisis secara deskriptif.\n3.6 Keterbatasan dan Validitas\nAncaman validitas internal seperti efek prates dicatat dan dikendalikan dengan jeda waktu yang sama di kedua kelas."
+   }
+  },
+  {
+   "id": "A-instr",
+   "seeded": [
+    "variable_no_instrument"
+   ],
+   "pages": {
+    "3": "I PENDAHULUAN\n1.1 Latar Belakang\nKemampuan pemecahan masalah siswa masih rendah menurut hasil asesmen sekolah, sehingga perlu pembelajaran yang lebih aktif.\n1.2 Rumusan Masalah\nRumusan masalah penelitian ini adalah:\n1. Bagaimana pengaruh model Problem Based Learning terhadap kemampuan pemecahan masalah matematis siswa kelas VIII?\n2. Bagaimana perbedaan kemampuan pemecahan masalah matematis antara kelas Problem Based Learning dan kelas pembelajaran langsung?\n1.3 Tujuan Penelitian\nTujuan penelitian ini adalah:\n1. Menguji pengaruh model Problem Based Learning terhadap kemampuan pemecahan masalah matematis siswa kelas VIII.\n2. Membandingkan kemampuan pemecahan masalah matematis antara kelas Problem Based Learning dan kelas pembelajaran langsung.\n1.4 Manfaat Penelitian\nHasil penelitian diharapkan menjadi bahan pertimbangan guru.",
+    "5": "II KAJIAN PUSTAKA\n2.1 Landasan Teori\nPembelajaran berbasis masalah melatih penalaran (Arends, 2012). Penelitian lain menunjukkan hasil serupa (Hmelo-Silver, 2004).",
+    "8": "III METODE PENELITIAN\n3.1 Desain Penelitian\nPenelitian ini memakai desain kuasi eksperimen nonequivalent control group dengan kelas eksperimen dan kelas kontrol.\n3.2 Variabel Penelitian\nVariabel bebas dalam penelitian ini adalah model Problem Based Learning. Variabel terikat dalam penelitian ini adalah kemampuan pemecahan masalah matematis.\n3.3 Populasi dan Sampel\nPopulasi penelitian adalah siswa kelas VIII di dua SMP negeri, dan dua kelas dipilih secara acak sebagai sampel.\n3.5 Teknik Analisis Data\nAnalisis data membandingkan rata-rata skor kedua kelas menggunakan uji t sampel independen setelah uji normalitas.\n3.6 Keterbatasan dan Validitas\nAncaman validitas seperti perbedaan kemampuan awal dikendalikan dengan prates dan analisis kovarians."
+   }
+  },
+  {
+   "id": "B-analysis",
+   "seeded": [
+    "objective_no_analysis"
+   ],
+   "pages": {
+    "3": "I PENDAHULUAN\n1.1 Latar Belakang\nKemampuan visualisasi spasial siswa masih rendah menurut hasil asesmen sekolah, sehingga perlu pembelajaran yang lebih aktif.\n1.2 Rumusan Masalah\nRumusan masalah penelitian ini adalah:\n1. Bagaimana efektivitas pembelajaran berbantuan GeoGebra terhadap kemampuan visualisasi spasial siswa kelas X?\n2. Bagaimana respons siswa kelas X terhadap pembelajaran geometri berbantuan GeoGebra?\n1.3 Tujuan Penelitian\nTujuan penelitian ini adalah:\n1. Menguji efektivitas pembelajaran berbantuan GeoGebra terhadap kemampuan visualisasi spasial siswa kelas X.\n2. Mendeskripsikan respons siswa kelas X terhadap pembelajaran geometri berbantuan GeoGebra.\n1.4 Manfaat Penelitian\nHasil penelitian diharapkan menjadi bahan pertimbangan guru.",
+    "5": "II KAJIAN PUSTAKA\n2.1 Landasan Teori\nGeoGebra membantu siswa melihat hubungan antarbangun (Hohenwarter, 2008). Hasil serupa dilaporkan di SMA (Zengin, 2012).",
+    "8": "III METODE PENELITIAN\n3.1 Desain Penelitian\nPenelitian ini memakai desain kuasi eksperimen pretest-posttest control group design dengan satu kelas eksperimen dan satu kelas kontrol.\n3.2 Variabel Penelitian\nVariabel bebas dalam penelitian ini adalah pembelajaran berbantuan GeoGebra. Variabel terikat dalam penelitian ini adalah kemampuan visualisasi spasial.\n3.3 Populasi dan Sampel\nPopulasi penelitian adalah siswa kelas X di tiga SMA negeri, dengan sampel dua kelas yang dipilih acak berkelompok.\n3.4 Instrumen Penelitian\nInstrumen berupa tes visualisasi spasial dua puluh butir dan angket respons siswa.\n3.6 Keterbatasan dan Validitas\nAncaman validitas internal seperti efek prates dicatat dan dikendalikan dengan jeda waktu yang sama di kedua kelas."
+   }
+  },
+  {
+   "id": "A-test",
+   "seeded": [
+    "comparison_no_test"
+   ],
+   "pages": {
+    "3": "I PENDAHULUAN\n1.1 Latar Belakang\nKemampuan pemecahan masalah siswa masih rendah menurut hasil asesmen sekolah, sehingga perlu pembelajaran yang lebih aktif.\n1.2 Rumusan Masalah\nRumusan masalah penelitian ini adalah:\n1. Bagaimana pengaruh model Problem Based Learning terhadap kemampuan pemecahan masalah matematis siswa kelas VIII?\n2. Bagaimana perbedaan kemampuan pemecahan masalah matematis antara kelas Problem Based Learning dan kelas pembelajaran langsung?\n1.3 Tujuan Penelitian\nTujuan penelitian ini adalah:\n1. Menguji pengaruh model Problem Based Learning terhadap kemampuan pemecahan masalah matematis siswa kelas VIII.\n2. Membandingkan kemampuan pemecahan masalah matematis antara kelas Problem Based Learning dan kelas pembelajaran langsung.\n1.4 Manfaat Penelitian\nHasil penelitian diharapkan menjadi bahan pertimbangan guru.",
+    "5": "II KAJIAN PUSTAKA\n2.1 Landasan Teori\nPembelajaran berbasis masalah melatih penalaran (Arends, 2012). Penelitian lain menunjukkan hasil serupa (Hmelo-Silver, 2004).",
+    "8": "III METODE PENELITIAN\n3.1 Desain Penelitian\nPenelitian ini memakai desain kuasi eksperimen nonequivalent control group dengan kelas eksperimen dan kelas kontrol.\n3.2 Variabel Penelitian\nVariabel bebas dalam penelitian ini adalah model Problem Based Learning. Variabel terikat dalam penelitian ini adalah kemampuan pemecahan masalah matematis.\n3.3 Populasi dan Sampel\nPopulasi penelitian adalah siswa kelas VIII di dua SMP negeri, dan dua kelas dipilih secara acak sebagai sampel.\n3.4 Instrumen Penelitian\nInstrumen penelitian berupa tes uraian kemampuan pemecahan masalah sebanyak lima butir yang telah divalidasi ahli.\n3.5 Teknik Analisis Data\nAnalisis data membandingkan rata-rata skor kedua kelas secara deskriptif.\n3.6 Keterbatasan dan Validitas\nAncaman validitas seperti perbedaan kemampuan awal dikendalikan dengan prates dan analisis kovarians."
+   }
+  },
+  {
+   "id": "B-general",
+   "seeded": [
+    "overgeneralization"
+   ],
+   "pages": {
+    "3": "I PENDAHULUAN\n1.1 Latar Belakang\nKemampuan visualisasi spasial siswa masih rendah menurut hasil asesmen sekolah, sehingga perlu pembelajaran yang lebih aktif.\n1.2 Rumusan Masalah\nRumusan masalah penelitian ini adalah:\n1. Bagaimana efektivitas pembelajaran berbantuan GeoGebra terhadap kemampuan visualisasi spasial siswa kelas X?\n2. Bagaimana respons siswa kelas X terhadap pembelajaran geometri berbantuan GeoGebra?\n1.3 Tujuan Penelitian\nTujuan penelitian ini adalah:\n1. Menguji efektivitas pembelajaran berbantuan GeoGebra terhadap kemampuan visualisasi spasial seluruh siswa di Indonesia.\n2. Mendeskripsikan respons siswa kelas X terhadap pembelajaran geometri berbantuan GeoGebra.\n1.4 Manfaat Penelitian\nHasil penelitian diharapkan menjadi bahan pertimbangan guru.",
+    "5": "II KAJIAN PUSTAKA\n2.1 Landasan Teori\nGeoGebra membantu siswa melihat hubungan antarbangun (Hohenwarter, 2008). Hasil serupa dilaporkan di SMA (Zengin, 2012).",
+    "8": "III METODE PENELITIAN\n3.1 Desain Penelitian\nPenelitian ini memakai desain kuasi eksperimen pretest-posttest control group design dengan satu kelas eksperimen dan satu kelas kontrol.\n3.2 Variabel Penelitian\nVariabel bebas dalam penelitian ini adalah pembelajaran berbantuan GeoGebra. Variabel terikat dalam penelitian ini adalah kemampuan visualisasi spasial.\n3.3 Populasi dan Sampel\nSampel penelitian adalah satu kelas X di satu sekolah yang dipilih secara purposive sampling.\n3.4 Instrumen Penelitian\nInstrumen berupa tes visualisasi spasial dua puluh butir dan angket respons siswa.\n3.5 Teknik Analisis Data\nAnalisis membandingkan rata-rata skor N-gain kedua kelas dengan uji t, lalu respons siswa dianalisis secara deskriptif.\n3.6 Keterbatasan dan Validitas\nAncaman validitas internal seperti efek prates dicatat dan dikendalikan dengan jeda waktu yang sama di kedua kelas."
+   }
+  },
+  {
+   "id": "A-results",
+   "seeded": [
+    "results_in_proposal"
+   ],
+   "pages": {
+    "3": "I PENDAHULUAN\n1.1 Latar Belakang\nKemampuan pemecahan masalah siswa masih rendah menurut hasil asesmen sekolah, sehingga perlu pembelajaran yang lebih aktif.\n1.2 Rumusan Masalah\nRumusan masalah penelitian ini adalah:\n1. Bagaimana pengaruh model Problem Based Learning terhadap kemampuan pemecahan masalah matematis siswa kelas VIII?\n2. Bagaimana perbedaan kemampuan pemecahan masalah matematis antara kelas Problem Based Learning dan kelas pembelajaran langsung?\n1.3 Tujuan Penelitian\nTujuan penelitian ini adalah:\n1. Menguji pengaruh model Problem Based Learning terhadap kemampuan pemecahan masalah matematis siswa kelas VIII.\n2. Membandingkan kemampuan pemecahan masalah matematis antara kelas Problem Based Learning dan kelas pembelajaran langsung.\n1.4 Manfaat Penelitian\nHasil penelitian diharapkan menjadi bahan pertimbangan guru.",
+    "5": "II KAJIAN PUSTAKA\n2.1 Landasan Teori\nPembelajaran berbasis masalah melatih penalaran (Arends, 2012). Penelitian lain menunjukkan hasil serupa (Hmelo-Silver, 2004).",
+    "8": "III METODE PENELITIAN\n3.1 Desain Penelitian\nPenelitian ini memakai desain kuasi eksperimen nonequivalent control group dengan kelas eksperimen dan kelas kontrol.\n3.2 Variabel Penelitian\nVariabel bebas dalam penelitian ini adalah model Problem Based Learning. Variabel terikat dalam penelitian ini adalah kemampuan pemecahan masalah matematis.\n3.3 Populasi dan Sampel\nPopulasi penelitian adalah siswa kelas VIII di dua SMP negeri, dan dua kelas dipilih secara acak sebagai sampel.\n3.4 Instrumen Penelitian\nInstrumen penelitian berupa tes uraian kemampuan pemecahan masalah sebanyak lima butir yang telah divalidasi ahli.\n3.5 Teknik Analisis Data\nAnalisis data membandingkan rata-rata skor kedua kelas menggunakan uji t sampel independen setelah uji normalitas.\n3.6 Keterbatasan dan Validitas\nAncaman validitas seperti perbedaan kemampuan awal dikendalikan dengan prates dan analisis kovarians.",
+    "12": "BAB IV HASIL DAN PEMBAHASAN\n4.1 Hasil\nRata-rata skor kelas eksperimen 78 dan kelas kontrol 70, sehingga model terbukti berpengaruh."
+   }
+  },
+  {
+   "id": "B-validity",
+   "seeded": [
+    "no_validity_threats"
+   ],
+   "pages": {
+    "3": "I PENDAHULUAN\n1.1 Latar Belakang\nKemampuan visualisasi spasial siswa masih rendah menurut hasil asesmen sekolah, sehingga perlu pembelajaran yang lebih aktif.\n1.2 Rumusan Masalah\nRumusan masalah penelitian ini adalah:\n1. Bagaimana efektivitas pembelajaran berbantuan GeoGebra terhadap kemampuan visualisasi spasial siswa kelas X?\n2. Bagaimana respons siswa kelas X terhadap pembelajaran geometri berbantuan GeoGebra?\n1.3 Tujuan Penelitian\nTujuan penelitian ini adalah:\n1. Menguji efektivitas pembelajaran berbantuan GeoGebra terhadap kemampuan visualisasi spasial siswa kelas X.\n2. Mendeskripsikan respons siswa kelas X terhadap pembelajaran geometri berbantuan GeoGebra.\n1.4 Manfaat Penelitian\nHasil penelitian diharapkan menjadi bahan pertimbangan guru.",
+    "5": "II KAJIAN PUSTAKA\n2.1 Landasan Teori\nGeoGebra membantu siswa melihat hubungan antarbangun (Hohenwarter, 2008). Hasil serupa dilaporkan di SMA (Zengin, 2012).",
+    "8": "III METODE PENELITIAN\n3.1 Desain Penelitian\nPenelitian ini memakai desain kuasi eksperimen pretest-posttest control group design dengan satu kelas eksperimen dan satu kelas kontrol.\n3.2 Variabel Penelitian\nVariabel bebas dalam penelitian ini adalah pembelajaran berbantuan GeoGebra. Variabel terikat dalam penelitian ini adalah kemampuan visualisasi spasial.\n3.3 Populasi dan Sampel\nPopulasi penelitian adalah siswa kelas X di tiga SMA negeri, dengan sampel dua kelas yang dipilih acak berkelompok.\n3.4 Instrumen Penelitian\nInstrumen berupa tes visualisasi spasial dua puluh butir dan angket respons siswa.\n3.5 Teknik Analisis Data\nAnalisis membandingkan rata-rata skor N-gain kedua kelas dengan uji t, lalu respons siswa dianalisis secara deskriptif."
+   }
+  },
+  {
+   "id": "A-cite",
+   "seeded": [
+    "citation_style_mix"
+   ],
+   "pages": {
+    "3": "I PENDAHULUAN\n1.1 Latar Belakang\nKemampuan pemecahan masalah siswa masih rendah menurut hasil asesmen sekolah, sehingga perlu pembelajaran yang lebih aktif.\n1.2 Rumusan Masalah\nRumusan masalah penelitian ini adalah:\n1. Bagaimana pengaruh model Problem Based Learning terhadap kemampuan pemecahan masalah matematis siswa kelas VIII?\n2. Bagaimana perbedaan kemampuan pemecahan masalah matematis antara kelas Problem Based Learning dan kelas pembelajaran langsung?\n1.3 Tujuan Penelitian\nTujuan penelitian ini adalah:\n1. Menguji pengaruh model Problem Based Learning terhadap kemampuan pemecahan masalah matematis siswa kelas VIII.\n2. Membandingkan kemampuan pemecahan masalah matematis antara kelas Problem Based Learning dan kelas pembelajaran langsung.\n1.4 Manfaat Penelitian\nHasil penelitian diharapkan menjadi bahan pertimbangan guru.",
+    "5": "II KAJIAN PUSTAKA\n2.1 Landasan Teori\nPembelajaran berbasis masalah melatih penalaran (Arends, 2012). Penelitian lain menunjukkan hasil serupa (Hmelo-Silver, 2004). Studi lain menegaskan hal yang sama [1]. Temuan ini juga konsisten [2].",
+    "8": "III METODE PENELITIAN\n3.1 Desain Penelitian\nPenelitian ini memakai desain kuasi eksperimen nonequivalent control group dengan kelas eksperimen dan kelas kontrol.\n3.2 Variabel Penelitian\nVariabel bebas dalam penelitian ini adalah model Problem Based Learning. Variabel terikat dalam penelitian ini adalah kemampuan pemecahan masalah matematis.\n3.3 Populasi dan Sampel\nPopulasi penelitian adalah siswa kelas VIII di dua SMP negeri, dan dua kelas dipilih secara acak sebagai sampel.\n3.4 Instrumen Penelitian\nInstrumen penelitian berupa tes uraian kemampuan pemecahan masalah sebanyak lima butir yang telah divalidasi ahli.\n3.5 Teknik Analisis Data\nAnalisis data membandingkan rata-rata skor kedua kelas menggunakan uji t sampel independen setelah uji normalitas.\n3.6 Keterbatasan dan Validitas\nAncaman validitas seperti perbedaan kemampuan awal dikendalikan dengan prates dan analisis kovarians."
+   }
+  }
+ ]
+}
