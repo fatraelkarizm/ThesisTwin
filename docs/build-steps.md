@@ -28,7 +28,7 @@ Status: ⬜ belum · 🔄 dikerjakan · ✅ selesai · ⛔ terblokir · 👥 but
 | # | Langkah | Selesai jika | Status |
 |---|---|---|---|
 | 0.1 👥 | Putuskan **akun dosen** (abstrak: tanpa akun) vs PRD FR-001/FR-111 | Keputusan tertulis di `docs/adr/ADR-005-supervisor-access.md` | ⬜ |
-| 0.2 👥 | Putuskan **SQLite vs PostgreSQL** untuk pilot | `docs/adr/ADR-004-database.md` | ⬜ |
+| 0.2 👥 | Putuskan **SQLite vs PostgreSQL** untuk pilot | `docs/adr/ADR-004-database.md` | 🟡 ADR diusulkan, menunggu tim |
 | 0.3 👥 | Pilih **provider LLM** + anggaran token | `docs/adr/ADR-003-llm-provider.md`; API key tersedia di `.env` (tidak di-commit) | 🟡 ADR diusulkan, kunci belum valid |
 | 0.4 👥 | Sumber **10 proposal anonim berizin** + 2 anotator | Daftar sumber + consent tercatat di luar repo | ⬜ |
 | 0.5 👥 | Ambil **panduan proposal prodi Matematika** (bagian wajib) | Teks panduan tersedia untuk Langkah 10 | ⬜ |
