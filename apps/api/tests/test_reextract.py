@@ -26,5 +26,12 @@ def test_reextract_adds_only_missing_elements_and_is_idempotent(client):  # noqa
     assert client.post(f"/versions/{vid}/reextract").json()["added"] == 0
 
 
+def test_page_notes_endpoint(client):  # noqa: F811
+    pid = client.post("/projects", json={"title": "S", "program": "matematika"}).json()["id"]
+    client.post(f"/projects/{pid}/consent")
+    vid = _upload(client, pid, DOC)
+    assert client.get(f"/versions/{vid}/page-notes").json() == {"no_text": [], "math_heavy": []}
+
+
 def test_reextract_unknown_version_is_404(client):  # noqa: F811
     assert client.post("/versions/tidak-ada/reextract").status_code == 404

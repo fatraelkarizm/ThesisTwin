@@ -165,3 +165,15 @@ def test_llm_context_skips_front_matter_toc_and_references():
     (chunk,) = llm_chunks(pages, extraction())
     assert sorted(chunk) == [3, 4]
     assert "Strubell" not in chunk[4] and "desain eksperimen" in chunk[4]
+
+
+def test_page_notes_flag_scanned_and_formula_pages():
+    from app.domain.structure import page_notes
+
+    pages = {
+        1: "  ",  # hasil pindai: tanpa teks
+        2: "Penelitian ini membahas kemampuan representasi matematis siswa kelas delapan.",
+        3: "Misalkan G ⊂ S₆₀ dan ∀x ∈ X berlaku g·x = x, maka |G| = Σ |Gx| ≤ 60² untuk ϕ ≠ 0.",
+    }
+    notes = page_notes(pages, extraction())
+    assert notes.no_text == [1] and notes.math_heavy == [3]

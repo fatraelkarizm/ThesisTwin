@@ -47,7 +47,8 @@ function useVersionData<T>(versionId: string, load: (id: string) => Promise<T>) 
 
 // ---- 1. Isi proposal ----------------------------------------------------------------------
 
-const loadProposal = (id: string) => Promise.all([api.elements(id), api.graph(id), api.ontology()]);
+const loadProposal = (id: string) =>
+  Promise.all([api.elements(id), api.graph(id), api.ontology(), api.pageNotes(id)]);
 
 export function ProposalView({ version, unit, reload }: ProjectContext) {
   const w = copy.workspace;
@@ -57,7 +58,7 @@ export function ProposalView({ version, unit, reload }: ProjectContext) {
   const [readNote, setReadNote] = useState<string | null>(null);
   if (!data) return <ErrorNote error={error} />;
 
-  const [elements, graph, ontology] = data;
+  const [elements, graph, ontology, notes] = data;
   const numbered = numberElements(elements, ontology);
   const types = new Map(ontology.element_types.map((t) => [t.id, t]));
   const filled = ontology.map.filter((t) => elements.some((e) => e.type === t));
@@ -79,7 +80,7 @@ export function ProposalView({ version, unit, reload }: ProjectContext) {
   async function add(body: { type: ElementType; content: string; quote: string; page: number }) {
     try {
       const el = await api.addElement(version.id, body);
-      setData([[...elements, el], await api.graph(version.id), ontology]);
+      setData([[...elements, el], await api.graph(version.id), ontology, notes]);
       setError(null);
     } catch (e) {
       setError(message(e));
@@ -90,7 +91,7 @@ export function ProposalView({ version, unit, reload }: ProjectContext) {
     setReading(true);
     try {
       const r = await api.reextract(version.id);
-      setData([await api.elements(version.id), await api.graph(version.id), ontology]);
+      setData([await api.elements(version.id), await api.graph(version.id), ontology, notes]);
       setReadNote(w.reextractDone(r.added));
       if (r.ai_pending) reload(); // tampilkan status "AI sedang membaca" dan pantau sampai selesai
       setError(null);
@@ -115,6 +116,12 @@ export function ProposalView({ version, unit, reload }: ProjectContext) {
   return (
     <>
       <ErrorNote error={error} />
+      {notes.no_text.length || notes.math_heavy.length ? (
+        <ul className="space-y-1.5 rounded-lg bg-tone-warning-bg p-3 text-sm text-tone-warning-fg">
+          {notes.no_text.length ? <li>{w.noText(where, notes.no_text.join(", "))}</li> : null}
+          {notes.math_heavy.length ? <li>{w.mathHeavy(where, notes.math_heavy.join(", "))}</li> : null}
+        </ul>
+      ) : null}
       <dl className="grid grid-cols-2 divide-line rounded-card border border-line bg-surface lg:grid-cols-4 lg:divide-x">
         {stats.map((s) => (
           <div key={s.label} className="px-4 py-3">

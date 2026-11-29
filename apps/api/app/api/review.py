@@ -8,6 +8,7 @@ from app.db.session import get_session, get_session_factory
 from app.domain.brief import Brief, render_text
 from app.domain.comments import CommentStatus
 from app.domain.status import Role, Status
+from app.domain.structure import page_notes
 from app.schemas.review import (
     AnswerIn,
     CommentReviewIn,
@@ -25,7 +26,7 @@ from app.schemas.review import (
     TopicOut,
     TopicThreadOut,
 )
-from app.services import explain, pipeline, share, topics
+from app.services import config, explain, pipeline, share, topics
 from app.services import review as svc
 from app.services import stress as stress_svc
 from app.services.findings import change_status
@@ -55,6 +56,13 @@ def add_element(version_id: str, body: ElementIn, session: SessionDep) -> Elemen
 @router.get("/versions/{version_id}/elements")
 def list_elements(version_id: str, session: SessionDep) -> list[ElementOut]:
     return [ElementOut.model_validate(r) for r in svc.list_elements(session, version_id)]
+
+
+@router.get("/versions/{version_id}/page-notes")
+def version_page_notes(version_id: str, session: SessionDep) -> dict[str, list[int]]:
+    """Halaman tanpa teks (pindaian/gambar) dan padat rumus: elemen di sana perlu dicek manual."""
+    notes = page_notes(svc.pages(svc.get_version(session, version_id)), config.extraction())
+    return {"no_text": notes.no_text, "math_heavy": notes.math_heavy}
 
 
 @router.get("/versions/{version_id}/graph")

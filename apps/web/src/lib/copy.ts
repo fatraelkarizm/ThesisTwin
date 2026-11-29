@@ -165,6 +165,10 @@ export const copy = {
     panelCount: (n: number) => `${n} elemen terbaca`,
     panelEmpty: "Belum terbaca dari dokumen. Kalau bagian ini ada, tambahkan manual di bawah dengan kutipan aslinya.",
     cardsTitle: "Elemen terbaca",
+    noText: (where: string, list: string) =>
+      `${where} ${list} tidak berisi teks yang bisa dibaca (hasil pindai atau gambar). Elemen di sana belum terbaca; tambahkan manual bila ada.`,
+    mathHeavy: (where: string, list: string) =>
+      `${where} ${list} padat rumus. Kutipan yang memuat rumus bisa tidak cocok persis; periksa elemen dari ${where.toLowerCase()} ini.`,
     pairedWith: (codes: string) => `Berpasangan dengan ${codes}`,
     unpaired: "Belum terlihat pasangannya",
     aiRunning: "AI sedang membaca proposal di latar belakang. Elemen baru muncul otomatis begitu selesai (biasanya 1–2 menit).",

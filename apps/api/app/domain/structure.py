@@ -215,3 +215,25 @@ def llm_chunks(pages: dict[int, str], vocab: Extraction) -> list[dict[int, str]]
         if cut:
             break
     return [c for c in chunks if c]
+
+
+@dataclass(frozen=True)
+class PageNotes:
+    """Halaman yang belum bisa dibaca andal: tanpa teks (pindaian/gambar) dan padat rumus."""
+
+    no_text: list[int]
+    math_heavy: list[int]
+
+
+def page_notes(pages: dict[int, str], vocab: Extraction) -> PageNotes:
+    symbols = set(vocab.math_symbols)
+    no_text, math_heavy = [], []
+    for n in sorted(pages):
+        compact = "".join(pages[n].split())
+        if len(compact) < vocab.min_page_chars:
+            no_text.append(n)
+            continue
+        math = sum(1 for ch in compact if ch in symbols)
+        if math / len(compact) > vocab.math_ratio:
+            math_heavy.append(n)
+    return PageNotes(no_text, math_heavy)

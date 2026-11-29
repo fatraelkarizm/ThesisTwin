@@ -52,6 +52,13 @@ references_headings: [DAFTAR PUSTAKA, Daftar Pustaka, REFERENSI, Referensi, BIBL
 # Batas karakter per panggilan LLM; dokumen panjang dipecah per kelompok halaman.
 llm_chunk_chars: 30000
 
+# Halaman yang perlu diperiksa manual (rumus & hasil pindai belum ditangani otomatis):
+# kurang dari `min_page_chars` karakter = tanpa teks (pindaian/gambar); proporsi simbol matematika
+# di atas `math_ratio` = padat rumus, kutipan rumus mungkin tidak terbaca sempurna.
+min_page_chars: 40
+math_ratio: 0.03
+math_symbols: "=+^_{}<>|∑∫√≤≥≠∈∉⊂⊆∪∩∀∃→⇒⇔∞±×÷·°ϕφπθλμσΓΣΔℝℕℤℚℂ"
+
 # Kalimat definisi variabel: menyebut "variabel <jenis>" dan memakai kata pendefinisi.
 variable_kinds: [bebas, terikat, kontrol, independen, dependen, moderator, intervening]
 defining_words: [adalah, yaitu, meliputi, mencakup, berupa]

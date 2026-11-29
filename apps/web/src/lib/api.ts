@@ -236,6 +236,8 @@ export const api = {
     request<ElementOut>(`/versions/${versionId}/elements`, json(body)),
   graph: (versionId: string) => request<GraphOut>(`/versions/${versionId}/graph`),
   ontology: () => request<OntologyOut>("/ontology"),
+  pageNotes: (versionId: string) =>
+    request<{ no_text: number[]; math_heavy: number[] }>(`/versions/${versionId}/page-notes`),
   reextract: (versionId: string) =>
     request<{ added: number; findings: number; ai_pending: boolean }>(`/versions/${versionId}/reextract`, {
       method: "POST",

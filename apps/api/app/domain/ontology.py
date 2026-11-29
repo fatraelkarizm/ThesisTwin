@@ -106,6 +106,9 @@ class Extraction(BaseModel):
     defining_words: list[str] = Field(default_factory=list)
     body_start_headings: list[str] = Field(default_factory=list)
     references_headings: list[str] = Field(default_factory=list)
+    min_page_chars: int = Field(default=40, ge=0)
+    math_ratio: float = Field(default=0.03, ge=0, le=1)
+    math_symbols: str = ""
     llm_chunk_chars: int = Field(default=30000, ge=2000)
 
     def check_types(self, ontology: Ontology) -> None:
