@@ -33,6 +33,21 @@ Semua kutipan dari LLM ditemukan di halaman yang dirujuk (0 dibuang). Rata-rata 
 | 2 | Kalimat latar belakang dilabeli "klaim" di ketiga proposal (3 salah) | `llm_hint` per jenis elemen di [config/ontology.yaml](../../apps/api/config/ontology.yaml); "klaim" = hipotesis, bukan latar belakang. Salah label klaim hilang |
 | 3 | Kalimat rumusan masalah/tujuan dilabeli ulang "variabel" (3 salah) | **Belum diperbaiki.** Aturan "satu kalimat satu jenis" akan membuang elemen yang benar (populasi yang ada di dalam kalimat metode) |
 
+## Putaran 4: pembanding "LLM saja" (baseline abstrak)
+
+Mode **llm-only** = jawaban LLM yang sama apa adanya, tanpa lapis judul bab dan tanpa verifikasi kutipan. Satu panggilan LLM per proposal dipakai untuk kedua mode.
+
+| Proposal | Judul bab saja | LLM saja | Judul bab + LLM (aplikasi) |
+|---|---|---|---|
+| S1 | 1,00 | 1,00 | 1,00 |
+| S2 | 0,00 | 1,00 | 1,00 |
+| S3 | 0,00 | 0,92 | 0,92 |
+| **Semua (F1)** | **0,59** | **0,98** | **0,98** |
+
+25 dari 25 kutipan LLM mentah benar-benar ada di halaman yang dirujuk. Salah label "variabel" dari putaran 3 tidak muncul lagi, menunjukkan hasil LLM berubah antar-putaran.
+
+**Kesimpulan jujur:** pada set sintetis yang rapi ini, pipeline aplikasi **tidak lebih akurat** daripada LLM saja dalam ekstraksi. Nilai tambahnya ada di tempat lain dan belum terukur di sini: kutipan karangan otomatis dibuang (di putaran ini tidak ada yang perlu dibuang), aplikasi tetap berjalan tanpa LLM, serta aturan deterministik, memori keputusan, dan brief dosen. Pitch tidak boleh mengklaim ekstraksi lebih akurat daripada LLM biasa; pembanding yang adil untuk klaim utama adalah tugas "review konsistensi" (lihat [baseline-audit](../feedback/baseline-audit.md)).
+
 ## Batasan
 
 - Hanya 3 dokumen pendek buatan; gaya penulisan proposal nyata lebih beragam (rumus, tabel, kutipan panjang).

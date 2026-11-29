@@ -31,14 +31,13 @@ def heading_only(pages: dict[int, str]) -> list[Candidate]:
     return [(e.type, e.quote, e.page) for e in extract_by_structure(pages, config.extraction())]
 
 
-def with_llm(
-    pages: dict[int, str], base: list[Candidate], stats: dict[str, float]
-) -> list[Candidate]:
+def llm_raw(pages: dict[int, str], stats: dict[str, float]) -> list[tuple[Candidate, bool]]:
+    """Semua elemen jawaban LLM (satu panggilan per potongan) + apakah kutipannya terverifikasi."""
     client = provider.configured_client()
     if client is None:
         raise SystemExit("LLM belum dikonfigurasi (BASE_URL, API_KEY, LLM_MODEL).")
     types = config.ontology().llm_types()
-    out = list(base)
+    out: list[tuple[Candidate, bool]] = []
     for chunk in llm_chunks(pages, config.extraction()):
         started = time.monotonic()
         try:
@@ -50,13 +49,28 @@ def with_llm(
         stats["seconds"] += time.monotonic() - started
         stats["calls"] += 1
         for v in report.elements:
-            if v.verdict is not Verdict.VERIFIED:
-                stats["dropped"] += 1
-                continue
-            cand = (v.element.element_type, v.element.quote, v.element.page)
-            if not any(_same(cand, c) for c in out):
-                out.append(cand)
-                print(f"  + llm {cand[0]} hal. {cand[2]}: {cand[1][:70]}")
+            ok = v.verdict is Verdict.VERIFIED
+            stats["raw"] += 1
+            stats["raw_verified"] += ok
+            out.append(((v.element.element_type, v.element.quote, v.element.page), ok))
+    return out
+
+
+def llm_only(raw: list[tuple[Candidate, bool]]) -> list[Candidate]:
+    """Baseline: jawaban LLM apa adanya, tanpa judul bab dan tanpa verifikasi kutipan."""
+    out: list[Candidate] = []
+    for cand, _ in raw:
+        if not any(_same(cand, c) for c in out):
+            out.append(cand)
+    return out
+
+
+def with_llm(base: list[Candidate], raw: list[tuple[Candidate, bool]]) -> list[Candidate]:
+    """Pipeline aplikasi: judul bab + elemen LLM yang kutipannya terverifikasi."""
+    out = list(base)
+    for cand, ok in raw:
+        if ok and not any(_same(cand, c) for c in out):
+            out.append(cand)
     return out
 
 
@@ -85,9 +99,9 @@ def main() -> None:
     data = json.loads(Path(args[0] if args else DEFAULT).read_text(encoding="utf-8"))
     print(data["label"], "\n")
 
-    modes = ["heading"] + (["heading+llm"] if use_llm else [])
+    modes = ["heading"] + (["llm-only", "heading+llm"] if use_llm else [])
     totals: dict[str, tuple[set[Item], set[Item]]] = {m: (set(), set()) for m in modes}
-    stats = {"calls": 0.0, "seconds": 0.0, "dropped": 0.0, "errors": 0.0}
+    stats = {"calls": 0.0, "seconds": 0.0, "raw": 0.0, "raw_verified": 0.0, "errors": 0.0}
     for prop in data["proposals"]:
         pages = {int(k): v for k, v in prop["pages"].items()}
         gold = [(g["type"], g["quote"], g["page"]) for g in prop["gold"]]
@@ -97,7 +111,9 @@ def main() -> None:
         base = heading_only(pages)
         preds = {"heading": base}
         if use_llm:
-            preds["heading+llm"] = with_llm(pages, base, stats)
+            raw = llm_raw(pages, stats)
+            preds["llm-only"] = llm_only(raw)
+            preds["heading+llm"] = with_llm(base, raw)
         for m in modes:
             p_items, g_items = _items(preds[m], gold, prop["id"])
             totals[m][0].update(p_items)
@@ -114,7 +130,8 @@ def main() -> None:
         print(
             f"\nLLM: {stats['calls']:.0f} panggilan, rata-rata "
             f"{stats['seconds'] / max(stats['calls'], 1):.1f} dtk, "
-            f"{stats['dropped']:.0f} elemen dibuang (kutipan tak ditemukan), "
+            f"kutipan LLM mentah yang benar-benar ada di halaman: "
+            f"{stats['raw_verified']:.0f}/{stats['raw']:.0f}, "
             f"{stats['errors']:.0f} gagal"
         )
 
