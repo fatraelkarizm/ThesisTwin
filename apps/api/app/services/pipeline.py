@@ -96,7 +96,7 @@ def _llm_candidates(
     client = provider.configured_client()
     if client is None:
         return []
-    types = {t.id: t.label for t in config.ontology().element_types}
+    types = config.ontology().llm_types()
     chunks = llm_chunks(pages, config.extraction())
     out: list[_Candidate] = []
     dropped, failed = 0, False

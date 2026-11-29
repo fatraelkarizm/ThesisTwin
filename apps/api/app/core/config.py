@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     llm_model: str | None = Field(
         default=None, validation_alias=AliasChoices("THESISTWIN_LLM_MODEL", "LLM_MODEL", "MODEL")
     )
-    llm_timeout_s: float = 60.0
+    llm_timeout_s: float = 120.0  # model "reasoning" butuh ~30 dtk per potongan
 
 
 settings = Settings()

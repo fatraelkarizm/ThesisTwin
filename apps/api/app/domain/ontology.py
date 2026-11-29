@@ -15,6 +15,8 @@ class ElementType(BaseModel):
     # Awalan nomor elemen di UI (R1, T2); nama ringkas untuk peta.
     code: str = Field(pattern=r"^[A-Z]{1,3}$")
     short: str | None = None
+    # Penjelasan jenis elemen untuk prompt LLM; mencegah salah label (mis. latar belakang -> klaim).
+    llm_hint: str | None = None
     layer: int = Field(ge=0)
     # Pertanyaan sidang umum untuk tipe ini; {content} = isi elemen.
     baseline_question: str | None = None
@@ -58,6 +60,13 @@ class Ontology(BaseModel):
     @property
     def type_ids(self) -> list[str]:
         return [t.id for t in self.element_types]
+
+    def llm_types(self) -> dict[str, str]:
+        """id -> "Label: petunjuk", daftar jenis elemen untuk prompt ekstraksi."""
+        return {
+            t.id: f"{t.label}: {t.llm_hint}" if t.llm_hint else t.label
+            for t in self.element_types
+        }
 
     def label(self, type_id: str) -> str:
         return next((t.label for t in self.element_types if t.id == type_id), type_id)

@@ -1,0 +1,62 @@
+{
+  "label": "DATA SIMULASI. Proposal buatan, bukan milik mahasiswa nyata. Kunci jawaban (gold) disusun oleh AI (Claude) saat membuat data, belum diperiksa anotator manusia.",
+  "proposals": [
+    {
+      "id": "S1-judul-baku",
+      "note": "Struktur bab baku, daftar bernomor. Ekstraksi judul bab seharusnya sudah kuat di sini.",
+      "pages": {
+        "1": "PROPOSAL SKRIPSI\nPENGARUH MEDIA KARTU PECAHAN TERHADAP PEMAHAMAN KONSEP SISWA KELAS IV\nNama: Mahasiswa Contoh\nNIM 2301234567\nPembimbing: Dosen Contoh",
+        "2": "DAFTAR ISI\nI PENDAHULUAN 1\n1.2 Rumusan Masalah 2\n1.3 Tujuan Penelitian 2\nIII METODE PENELITIAN 8\nDAFTAR PUSTAKA 12",
+        "3": "I PENDAHULUAN\n1.1 Latar Belakang\nPecahan merupakan materi yang sering dianggap sulit oleh siswa sekolah dasar karena bersifat abstrak.\n1.2 Rumusan Masalah\nBerdasarkan latar belakang tersebut, rumusan masalah penelitian ini adalah:\n1. Bagaimana pemahaman konsep pecahan siswa yang belajar dengan media kartu pecahan?\n2. Apakah terdapat perbedaan pemahaman konsep pecahan antara siswa yang belajar dengan media kartu pecahan dan siswa yang belajar secara konvensional?\n1.3 Tujuan Penelitian\nTujuan penelitian ini adalah:\n1. Mendeskripsikan pemahaman konsep pecahan siswa yang belajar dengan media kartu pecahan.\n2. Menguji perbedaan pemahaman konsep pecahan antara kelas eksperimen dan kelas kontrol.",
+        "8": "III METODE PENELITIAN\n3.1 Desain Penelitian\nPenelitian ini menggunakan desain kuasi eksperimen nonequivalent control group dengan prates dan pascates.\n3.2 Variabel Penelitian\nVariabel bebas dalam penelitian ini adalah penggunaan media kartu pecahan. Variabel terikat dalam penelitian ini adalah pemahaman konsep pecahan siswa.\n3.3 Populasi dan Sampel\nPopulasi penelitian adalah seluruh siswa kelas IV di satu sekolah dasar negeri, dengan dua kelas dipilih sebagai sampel secara purposive.\n3.4 Instrumen Penelitian\nInstrumen yang digunakan adalah tes uraian pemahaman konsep pecahan sebanyak sepuluh butir.\n3.5 Teknik Analisis Data\nData dianalisis dengan uji t sampel independen setelah uji normalitas dan homogenitas terpenuhi.",
+        "12": "DAFTAR PUSTAKA\nSugiyono. (2019). Metode penelitian kuantitatif, kualitatif, dan R&D. Alfabeta."
+      },
+      "gold": [
+        {"type": "research_question", "page": 3, "quote": "Bagaimana pemahaman konsep pecahan siswa yang belajar dengan media kartu pecahan?"},
+        {"type": "research_question", "page": 3, "quote": "Apakah terdapat perbedaan pemahaman konsep pecahan antara siswa yang belajar dengan media kartu pecahan dan siswa yang belajar secara konvensional?"},
+        {"type": "objective", "page": 3, "quote": "Mendeskripsikan pemahaman konsep pecahan siswa yang belajar dengan media kartu pecahan."},
+        {"type": "objective", "page": 3, "quote": "Menguji perbedaan pemahaman konsep pecahan antara kelas eksperimen dan kelas kontrol."},
+        {"type": "method", "page": 8, "quote": "Penelitian ini menggunakan desain kuasi eksperimen nonequivalent control group dengan prates dan pascates."},
+        {"type": "variable", "page": 8, "quote": "Variabel bebas dalam penelitian ini adalah penggunaan media kartu pecahan."},
+        {"type": "variable", "page": 8, "quote": "Variabel terikat dalam penelitian ini adalah pemahaman konsep pecahan siswa."},
+        {"type": "population", "page": 8, "quote": "Populasi penelitian adalah seluruh siswa kelas IV di satu sekolah dasar negeri, dengan dua kelas dipilih sebagai sampel secara purposive."},
+        {"type": "instrument", "page": 8, "quote": "Instrumen yang digunakan adalah tes uraian pemahaman konsep pecahan sebanyak sepuluh butir."},
+        {"type": "analysis", "page": 8, "quote": "Data dianalisis dengan uji t sampel independen setelah uji normalitas dan homogenitas terpenuhi."}
+      ]
+    },
+    {
+      "id": "S2-judul-tidak-baku",
+      "note": "Isi lengkap, tetapi judul subbab tidak ada di kosakata (Pertanyaan yang Diajukan, Sasaran, Pendekatan, Partisipan, Alat Ukur, Pengolahan Data).",
+      "pages": {
+        "4": "BAB I PENDAHULUAN\n1.1 Konteks\nBanyak siswa SMP kesulitan menyusun argumen saat membuktikan sifat bangun datar.\n1.2 Pertanyaan yang Diajukan\n1. Bagaimana kemampuan penalaran matematis siswa kelas VIII dalam membuktikan sifat segitiga?\n2. Kesalahan apa saja yang paling sering dilakukan siswa ketika menyusun bukti?\n1.3 Sasaran\n1. Menganalisis kemampuan penalaran matematis siswa kelas VIII dalam membuktikan sifat segitiga.\n2. Mengidentifikasi jenis kesalahan siswa ketika menyusun bukti.",
+        "9": "BAB III CARA PENELITIAN\n3.1 Pendekatan\nPenelitian ini merupakan penelitian deskriptif kualitatif dengan rancangan studi kasus.\n3.2 Partisipan\nPartisipan penelitian adalah enam siswa kelas VIII yang dipilih berdasarkan nilai ulangan harian tinggi, sedang, dan rendah.\n3.3 Alat Ukur\nData dikumpulkan melalui tes pembuktian tiga soal dan wawancara semi terstruktur.\n3.4 Pengolahan Data\nJawaban dan transkrip wawancara dianalisis dengan model Miles dan Huberman melalui reduksi data, penyajian data, dan penarikan kesimpulan."
+      },
+      "gold": [
+        {"type": "research_question", "page": 4, "quote": "Bagaimana kemampuan penalaran matematis siswa kelas VIII dalam membuktikan sifat segitiga?"},
+        {"type": "research_question", "page": 4, "quote": "Kesalahan apa saja yang paling sering dilakukan siswa ketika menyusun bukti?"},
+        {"type": "objective", "page": 4, "quote": "Menganalisis kemampuan penalaran matematis siswa kelas VIII dalam membuktikan sifat segitiga."},
+        {"type": "objective", "page": 4, "quote": "Mengidentifikasi jenis kesalahan siswa ketika menyusun bukti."},
+        {"type": "method", "page": 9, "quote": "Penelitian ini merupakan penelitian deskriptif kualitatif dengan rancangan studi kasus."},
+        {"type": "population", "page": 9, "quote": "Partisipan penelitian adalah enam siswa kelas VIII yang dipilih berdasarkan nilai ulangan harian tinggi, sedang, dan rendah."},
+        {"type": "instrument", "page": 9, "quote": "Data dikumpulkan melalui tes pembuktian tiga soal dan wawancara semi terstruktur."},
+        {"type": "analysis", "page": 9, "quote": "Jawaban dan transkrip wawancara dianalisis dengan model Miles dan Huberman melalui reduksi data, penyajian data, dan penarikan kesimpulan."}
+      ]
+    },
+    {
+      "id": "S3-naratif",
+      "note": "Elemen ditulis dalam paragraf tanpa daftar bernomor dan tanpa subjudul per elemen.",
+      "pages": {
+        "5": "BAB I PENDAHULUAN\nPenggunaan aplikasi GeoGebra semakin umum di kelas matematika SMA. Oleh karena itu, penelitian ini ingin menjawab apakah pembelajaran berbantuan GeoGebra meningkatkan kemampuan visualisasi spasial siswa kelas X? Sejalan dengan itu, penelitian ini bertujuan untuk mengukur peningkatan kemampuan visualisasi spasial siswa kelas X setelah pembelajaran berbantuan GeoGebra. Hubungi peneliti di peneliti.contoh@example.com untuk informasi lanjut.",
+        "10": "BAB III METODE\nPenelitian dilakukan dengan desain pra-eksperimen one group pretest-posttest pada satu kelas X yang berjumlah 32 siswa. Kemampuan visualisasi spasial diukur dengan tes visualisasi spasial dua puluh butir pilihan ganda yang telah divalidasi ahli. Peningkatan kemampuan dihitung dengan skor N-gain lalu diuji dengan uji t berpasangan."
+      },
+      "gold": [
+        {"type": "research_question", "page": 5, "quote": "penelitian ini ingin menjawab apakah pembelajaran berbantuan GeoGebra meningkatkan kemampuan visualisasi spasial siswa kelas X?"},
+        {"type": "objective", "page": 5, "quote": "penelitian ini bertujuan untuk mengukur peningkatan kemampuan visualisasi spasial siswa kelas X setelah pembelajaran berbantuan GeoGebra."},
+        {"type": "method", "page": 10, "quote": "Penelitian dilakukan dengan desain pra-eksperimen one group pretest-posttest pada satu kelas X yang berjumlah 32 siswa."},
+        {"type": "population", "page": 10, "quote": "satu kelas X yang berjumlah 32 siswa."},
+        {"type": "instrument", "page": 10, "quote": "Kemampuan visualisasi spasial diukur dengan tes visualisasi spasial dua puluh butir pilihan ganda yang telah divalidasi ahli."},
+        {"type": "analysis", "page": 10, "quote": "Peningkatan kemampuan dihitung dengan skor N-gain lalu diuji dengan uji t berpasangan."}
+      ]
+    }
+  ]
+}
