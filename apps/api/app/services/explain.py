@@ -54,13 +54,14 @@ Jawab hanya JSON: {{"explanation": "...", "questions": ["...?"]}}"""
 
 
 class Explanation(BaseModel):
-    explanation: str = Field(min_length=20, max_length=900)
-    questions: list[str] = Field(min_length=1, max_length=3)
+    explanation: str = Field(min_length=20, max_length=1500)
+    questions: list[str] = Field(min_length=1)
 
     @field_validator("questions")
     @classmethod
     def _are_questions(cls, qs: list[str]) -> list[str]:
-        qs = [q.strip() for q in qs]
+        # Lebih dari tiga pertanyaan tidak ditolak, cukup dipotong; yang bukan pertanyaan ditolak.
+        qs = [q.strip() for q in qs][:3]
         if not all(q.endswith("?") for q in qs):
             raise ValueError("pertanyaan harus diakhiri tanda tanya")
         return qs
@@ -69,7 +70,7 @@ class Explanation(BaseModel):
         return verdict_terms_in(" ".join([self.explanation, *self.questions]))
 
 
-def explain(session: Session, finding_id: str, max_attempts: int = 2) -> TopicNoteRow:
+def explain(session: Session, finding_id: str, max_attempts: int = 3) -> TopicNoteRow:
     client = provider.configured_client()
     if client is None:
         raise LLMUnavailable()
@@ -93,17 +94,22 @@ def explain(session: Session, finding_id: str, max_attempts: int = 2) -> TopicNo
     )
 
     result: Explanation | None = None
-    rejected = 0
+    rejected: list[str] = []  # alasan penolakan per percobaan, untuk audit (tanpa isi)
     for _ in range(max_attempts):
         try:
             candidate = Explanation.model_validate(json.loads(client.complete_json(prompt)))
-        except LLMError:
+        except LLMError as exc:
+            rejected.append(str(exc))
             break
-        except (json.JSONDecodeError, ValidationError):
-            rejected += 1
+        except json.JSONDecodeError:
+            rejected.append("bukan JSON")
             continue
-        if candidate.verdicts():
-            rejected += 1
+        except ValidationError as exc:
+            fields = {str(e["loc"][0]) for e in exc.errors() if e["loc"]}
+            rejected.append("skema: " + ", ".join(sorted(fields)))
+            continue
+        if words := candidate.verdicts():
+            rejected.append("vonis: " + ", ".join(words))
             continue
         result = candidate
         break

@@ -92,6 +92,8 @@ class DocumentVersion(Base):
     storage_key: Mapped[str] = mapped_column(String)
     parsed_json: Mapped[str] = mapped_column(Text, default="{}")
     uploaded_at: Mapped[datetime]
+    # Pembacaan LLM di latar belakang (ADR-003): None = tanpa LLM | running | done | failed.
+    ai_status: Mapped[str | None] = mapped_column(String, default=None)
 
     document: Mapped[Document] = relationship(back_populates="versions")
 

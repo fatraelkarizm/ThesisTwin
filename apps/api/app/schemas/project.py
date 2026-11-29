@@ -26,6 +26,7 @@ class VersionOut(BaseModel):
     media_type: str
     sha256: str
     uploaded_at: datetime
+    ai_status: str | None = None  # running | done | failed; None = LLM tidak dipakai
 
     @field_validator("uploaded_at")
     @classmethod
@@ -40,6 +41,7 @@ class UploadOut(BaseModel):
     pages: int
     auto_elements: int = 0  # elemen terdeteksi dari struktur bab
     findings: int = 0
+    ai_pending: bool = False  # LLM masih membaca di latar belakang
 
 
 class ShareLinkOut(BaseModel):

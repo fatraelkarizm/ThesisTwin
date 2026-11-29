@@ -151,3 +151,24 @@ def test_adapter_error_hides_response_body():
     with pytest.raises(LLMError) as err:
         c.complete_json("teks proposal")
     assert str(err.value) == "LLM HTTP 401" and "rahasia" not in str(err.value)
+
+
+def test_upload_returns_before_llm_and_status_tracks_the_background_job(client, use_llm):  # noqa: F811
+    use_llm(FakeLLM({"elements": [_el("method", METHOD, 2)]}))
+    pid = _project(client)
+    r = client.post(f"/projects/{pid}/documents", files={"file": ("p.docx", DOC)})
+    body = r.json()
+    assert body["ai_pending"] is True and body["auto_elements"] == 1  # judul bab saja di request
+    # TestClient menjalankan pekerjaan latar belakang setelah respons dikirim.
+    (version,) = client.get(f"/projects/{pid}/versions").json()
+    assert version["ai_status"] == "done"
+    types = {e["type"] for e in client.get(f"/versions/{version['id']}/elements").json()}
+    assert types == {"research_question", "method"}
+
+
+def test_failed_llm_job_marks_version_failed(client, use_llm):  # noqa: F811
+    use_llm(FakeLLM(LLMError("LLM HTTP 500")))
+    pid = _project(client)
+    _upload(client, pid, DOC)
+    (version,) = client.get(f"/projects/{pid}/versions").json()
+    assert version["ai_status"] == "failed"

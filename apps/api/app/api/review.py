@@ -1,10 +1,10 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, BackgroundTasks, Depends, status
 from fastapi.responses import PlainTextResponse
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 
-from app.db.session import get_session
+from app.db.session import get_session, get_session_factory
 from app.domain.brief import Brief, render_text
 from app.domain.comments import CommentStatus
 from app.domain.status import Role, Status
@@ -71,10 +71,17 @@ def graph(version_id: str, session: SessionDep) -> GraphOut:
 
 
 @router.post("/versions/{version_id}/reextract")
-def reextract(version_id: str, session: SessionDep) -> dict[str, int]:
+def reextract(
+    version_id: str,
+    session: SessionDep,
+    factory: Annotated[sessionmaker[Session], Depends(get_session_factory)],
+    tasks: BackgroundTasks,
+) -> dict[str, int | bool]:
     """Baca ulang dokumen dengan kosakata judul bab terbaru; hanya menambah elemen baru."""
     r = pipeline.reextract(session, version_id)
-    return {"added": r.added, "findings": r.findings}
+    if r.ai_pending:
+        tasks.add_task(pipeline.run_llm_job, factory, version_id)
+    return {"added": r.added, "findings": r.findings, "ai_pending": r.ai_pending}
 
 
 @router.post("/versions/{version_id}/check")

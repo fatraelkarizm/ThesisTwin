@@ -5,7 +5,7 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.api.deps import get_storage
-from app.db.session import get_session, init_db
+from app.db.session import get_session, get_session_factory, init_db
 from app.main import app
 from app.storage import LocalStorage
 from tests.test_docx import SAMPLE
@@ -25,6 +25,7 @@ def client(tmp_path):
             yield s
 
     app.dependency_overrides[get_session] = _session
+    app.dependency_overrides[get_session_factory] = lambda: make  # pekerjaan latar belakang
     app.dependency_overrides[get_storage] = lambda: LocalStorage(tmp_path)
     yield TestClient(app)
     app.dependency_overrides.clear()

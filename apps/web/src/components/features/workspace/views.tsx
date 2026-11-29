@@ -49,7 +49,7 @@ function useVersionData<T>(versionId: string, load: (id: string) => Promise<T>) 
 
 const loadProposal = (id: string) => Promise.all([api.elements(id), api.graph(id), api.ontology()]);
 
-export function ProposalView({ version, unit }: ProjectContext) {
+export function ProposalView({ version, unit, reload }: ProjectContext) {
   const w = copy.workspace;
   const { data, setData, error, setError } = useVersionData(version.id, loadProposal);
   const [picked, setPicked] = useState<ElementType | null>(null);
@@ -81,6 +81,7 @@ export function ProposalView({ version, unit }: ProjectContext) {
       const r = await api.reextract(version.id);
       setData([await api.elements(version.id), await api.graph(version.id), ontology]);
       setReadNote(w.reextractDone(r.added));
+      if (r.ai_pending) reload(); // tampilkan status "AI sedang membaca" dan pantau sampai selesai
       setError(null);
     } catch (e) {
       setError(message(e));

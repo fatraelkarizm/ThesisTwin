@@ -1,12 +1,12 @@
 import json
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, status
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, UploadFile, status
+from sqlalchemy.orm import Session, sessionmaker
 
 from app.api.deps import get_storage
 from app.core.config import settings
-from app.db.session import get_session
+from app.db.session import get_session, get_session_factory
 from app.schemas.project import ProjectIn, ProjectOut, ShareLinkOut, UploadOut, VersionOut
 from app.services import documents as svc
 from app.services import pipeline, privacy
@@ -16,6 +16,7 @@ router = APIRouter(prefix="/projects", tags=["projects"])
 
 SessionDep = Annotated[Session, Depends(get_session)]
 StorageDep = Annotated[LocalStorage, Depends(get_storage)]
+FactoryDep = Annotated[sessionmaker[Session], Depends(get_session_factory)]
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
@@ -30,7 +31,12 @@ def give_consent(project_id: str, session: SessionDep) -> ProjectOut:
 
 @router.post("/{project_id}/documents", status_code=status.HTTP_201_CREATED)
 async def upload(
-    project_id: str, file: UploadFile, session: SessionDep, storage: StorageDep
+    project_id: str,
+    file: UploadFile,
+    session: SessionDep,
+    storage: StorageDep,
+    factory: FactoryDep,
+    tasks: BackgroundTasks,
 ) -> UploadOut:
     limit = settings.max_upload_mb * 1024 * 1024
     data = await file.read(limit + 1)
@@ -40,12 +46,15 @@ async def upload(
         )
     result = pipeline.process_upload(session, storage, project_id, file.filename or "dokumen", data)
     pages = len(json.loads(result.added.version.parsed_json).get("pages", {}))
+    if result.ai_pending:  # LLM bisa 30–60 dtk per potongan: jangan tahan request unggah
+        tasks.add_task(pipeline.run_llm_job, factory, result.added.version.id)
     return UploadOut(
         version=VersionOut.model_validate(result.added.version),
         created=result.added.created,
         pages=pages,
         auto_elements=result.auto_elements,
         findings=result.findings,
+        ai_pending=result.ai_pending,
     )
 
 

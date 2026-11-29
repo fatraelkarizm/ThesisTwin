@@ -1,8 +1,8 @@
 "use client";
 
-import { ArrowRight, CircleAlert } from "lucide-react";
+import { ArrowRight, CircleAlert, LoaderCircle } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { buttonClass } from "@/components/ui/Button";
 import type { ProjectOut, VersionOut } from "@/lib/api";
 import { copy } from "@/lib/copy";
@@ -111,11 +111,44 @@ export function ProjectPage({ step, versionPicker = true, children }: ProjectPag
               </div>
             ) : null}
 
-            {children({ project: state.project, versions: state.versions, version, unit, reload })}
+            <AiStatus status={version.ai_status} reload={reload} />
+            {/* Kunci ikut status AI: saat AI selesai, isi halaman dimuat ulang dengan elemen baru. */}
+            <div key={`${version.id}:${version.ai_status ?? ""}`} className="space-y-6">
+              {children({ project: state.project, versions: state.versions, version, unit, reload })}
+            </div>
 
           </div>
         ) : null}
       </div>
     </main>
   );
+}
+
+const POLL_MS = 5000;
+
+/** Status pembacaan LLM di latar belakang; memeriksa ulang berkala selama masih berjalan. */
+function AiStatus({ status, reload }: { status: VersionOut["ai_status"]; reload: () => void }) {
+  useEffect(() => {
+    if (status !== "running") return;
+    const id = window.setInterval(reload, POLL_MS);
+    return () => window.clearInterval(id);
+  }, [status, reload]);
+
+  if (status === "running") {
+    return (
+      <p role="status" className="flex items-center gap-2 rounded-lg bg-surface-muted p-3 text-sm">
+        <LoaderCircle aria-hidden="true" className="size-4 shrink-0 animate-spin text-brand-strong" />
+        {copy.workspace.aiRunning}
+      </p>
+    );
+  }
+  if (status === "failed") {
+    return (
+      <p role="status" className="flex items-start gap-2 rounded-lg bg-tone-warning-bg p-3 text-sm text-tone-warning-fg">
+        <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+        {copy.workspace.aiFailed}
+      </p>
+    );
+  }
+  return null;
 }

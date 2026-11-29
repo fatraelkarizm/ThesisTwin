@@ -18,6 +18,8 @@ export interface VersionOut {
   media_type: string;
   sha256: string;
   uploaded_at: string;
+  /** Pembacaan LLM di latar belakang; null = LLM tidak dipakai. */
+  ai_status: "running" | "done" | "failed" | null;
 }
 
 export interface UploadOut {
@@ -235,7 +237,9 @@ export const api = {
   graph: (versionId: string) => request<GraphOut>(`/versions/${versionId}/graph`),
   ontology: () => request<OntologyOut>("/ontology"),
   reextract: (versionId: string) =>
-    request<{ added: number; findings: number }>(`/versions/${versionId}/reextract`, { method: "POST" }),
+    request<{ added: number; findings: number; ai_pending: boolean }>(`/versions/${versionId}/reextract`, {
+      method: "POST",
+    }),
   stressTest: (versionId: string, regenerate = false) =>
     request<StressQuestionOut[]>(`/versions/${versionId}/stress-test${regenerate ? "?regenerate=true" : ""}`, {
       method: "POST",

@@ -58,6 +58,11 @@ def _add_missing_nullable_columns(target: Engine) -> None:
                 conn.execute(text(f'ALTER TABLE "{table.name}" ADD COLUMN "{col.name}" {ddl}'))
 
 
+def get_session_factory() -> sessionmaker[Session]:
+    """Untuk pekerjaan latar belakang yang butuh sesi sendiri setelah request selesai."""
+    return SessionLocal
+
+
 def get_session() -> Iterator[Session]:
     with SessionLocal() as session:
         yield session
