@@ -55,6 +55,8 @@ class Project(Base):
     program: Mapped[str] = mapped_column(String)  # rule set prodi, mis. "matematika"
     consent_at: Mapped[datetime | None] = mapped_column(default=None)
     created_at: Mapped[datetime] = mapped_column(default=_utcnow)
+    # SHA-256 kunci akses (services/access.py). None = proyek lama sebelum kunci diwajibkan.
+    access_hash: Mapped[str | None] = mapped_column(String(64), default=None)
 
     documents: Mapped[list["Document"]] = relationship(
         back_populates="project", cascade="all, delete-orphan"

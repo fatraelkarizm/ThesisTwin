@@ -141,7 +141,7 @@ def test_expired_link_is_rejected():
     engine = make_engine("sqlite://")
     init_db(engine)
     with Session(engine) as s:
-        p = create_project(s, "X", "matematika")
+        p, _ = create_project(s, "X", "matematika")
         t0 = datetime(2026, 11, 1, tzinfo=UTC)
         _, token = share.create_link(s, p.id, days=14, now=lambda: t0)
         share.resolve(s, token, now=lambda: t0 + timedelta(days=13))

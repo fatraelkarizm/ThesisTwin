@@ -4,6 +4,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, status
 from fastapi.responses import PlainTextResponse
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.api.deps import project_access
 from app.db.session import get_session, get_session_factory
 from app.domain.brief import Brief, render_text
 from app.domain.comments import CommentStatus
@@ -32,7 +33,7 @@ from app.services import stress as stress_svc
 from app.services.findings import change_status
 from app.services.rules import rule_meta
 
-router = APIRouter(tags=["review"])
+router = APIRouter(tags=["review"], dependencies=[Depends(project_access)])
 
 
 def _finding_out(row) -> FindingOut:

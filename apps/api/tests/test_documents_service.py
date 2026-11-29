@@ -38,13 +38,13 @@ def _add(session, storage, project_id, data: bytes):
 
 
 def test_upload_without_consent_is_refused(session, storage):
-    p = create_project(session, "Skripsi", "matematika")
+    p, _ = create_project(session, "Skripsi", "matematika")
     with pytest.raises(ConsentRequired):
         _add(session, storage, p.id, b"v1")
 
 
 def test_versions_are_numbered_and_appended(session, storage, tmp_path):
-    p = create_project(session, "Skripsi", "matematika")
+    p, _ = create_project(session, "Skripsi", "matematika")
     give_consent(session, p.id)
     v1 = _add(session, storage, p.id, b"isi v1")
     v2 = _add(session, storage, p.id, b"isi v2")
@@ -55,7 +55,7 @@ def test_versions_are_numbered_and_appended(session, storage, tmp_path):
 
 
 def test_same_content_as_latest_does_not_create_version(session, storage):
-    p = create_project(session, "Skripsi", "matematika")
+    p, _ = create_project(session, "Skripsi", "matematika")
     give_consent(session, p.id)
     first = _add(session, storage, p.id, b"sama")
     again = _add(session, storage, p.id, b"sama")
@@ -63,7 +63,7 @@ def test_same_content_as_latest_does_not_create_version(session, storage):
 
 
 def test_reverting_to_older_content_is_a_new_version(session, storage):
-    p = create_project(session, "Skripsi", "matematika")
+    p, _ = create_project(session, "Skripsi", "matematika")
     give_consent(session, p.id)
     _add(session, storage, p.id, b"A")
     _add(session, storage, p.id, b"B")

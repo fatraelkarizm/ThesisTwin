@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Section";
 import { api, ApiError, type ProjectOut, type ShareLinkOut } from "@/lib/api";
 import { copy } from "@/lib/copy";
-import { saveProjectId, savedProjectId } from "@/lib/project";
+import { saveProjectId, saveProjectToken, savedProjectId } from "@/lib/project";
 
 const fmt = (iso: string) => new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
 
@@ -48,6 +48,7 @@ export function Settings() {
     if (!project) return;
     try {
       await api.deleteProject(project.id);
+      saveProjectToken(project.id, null);
       saveProjectId(null);
       router.push("/");
     } catch (e) {

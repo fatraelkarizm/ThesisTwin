@@ -7,7 +7,7 @@ import { Button, buttonClass } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { api, ApiError, type ProjectOut, type UploadOut, type VersionOut } from "@/lib/api";
 import { copy } from "@/lib/copy";
-import { PROJECT_KEY, saveProjectId } from "@/lib/project";
+import { PROJECT_KEY, saveProjectId, saveProjectToken } from "@/lib/project";
 
 const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
@@ -58,6 +58,7 @@ export function UploadForm() {
       if (!pid) {
         const created = await api.createProject(title.trim() || u.projectTitlePlaceholder, program);
         pid = created.id;
+        saveProjectToken(pid, created.access_token); // sebelum request lain: semuanya butuh kunci
         saveProjectId(pid);
         setProjectId(pid);
         setProject(created);

@@ -17,6 +17,12 @@ class ProjectOut(BaseModel):
     consent_at: datetime | None
 
 
+class ProjectCreatedOut(ProjectOut):
+    """Satu-satunya saat kunci akses dikirim. Simpan di perangkat mahasiswa."""
+
+    access_token: str
+
+
 class VersionOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

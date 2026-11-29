@@ -15,7 +15,7 @@ from app.parsing.detect import DOCX_MEDIA, PDF_MEDIA, TEX_MEDIA, detect
 from app.parsing.docx import DocxError, parse_docx
 from app.parsing.pdf import read_pages
 from app.parsing.tex import parse_tex
-from app.services import audit
+from app.services import access, audit
 from app.storage import LocalStorage
 
 
@@ -45,11 +45,13 @@ def _content_key(parsed: dict[str, Any]) -> str:
     return hashlib.sha256(payload.encode()).hexdigest()
 
 
-def create_project(session: Session, title: str, program: str) -> Project:
-    project = Project(id=str(uuid.uuid4()), title=title, program=program)
+def create_project(session: Session, title: str, program: str) -> tuple[Project, str]:
+    """Kembalikan proyek dan kunci aksesnya. Kunci hanya diberikan sekali; server menyimpan hash."""
+    token, digest = access.new_token()
+    project = Project(id=str(uuid.uuid4()), title=title, program=program, access_hash=digest)
     session.add(project)
     session.commit()
-    return project
+    return project, token
 
 
 def give_consent(session: Session, project_id: str, now: Callable[[], datetime] = _now) -> Project:

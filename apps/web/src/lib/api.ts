@@ -1,6 +1,7 @@
 // Klien API bertipe. Tipe mencerminkan apps/api/app/schemas/project.py (ubah keduanya bersamaan).
 
 import type { Direction, Finding, Priority, SourceType, Status } from "@/types/domain";
+import { projectTokenHeader } from "./project";
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -188,10 +189,14 @@ export class ApiError extends Error {
   }
 }
 
+function withProjectToken(init?: RequestInit): RequestInit {
+  return { ...init, headers: { ...projectTokenHeader(), ...(init?.headers as Record<string, string> | undefined) } };
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`${API_URL}${path}`, init);
+    res = await fetch(`${API_URL}${path}`, withProjectToken(init));
   } catch {
     throw new ApiError("Server tidak bisa dihubungi. Pastikan API berjalan.", 0);
   }
@@ -214,7 +219,7 @@ const json = (body: unknown): RequestInit => ({
 
 export const api = {
   createProject: (title: string, program: string) =>
-    request<ProjectOut>("/projects", json({ title, program })),
+    request<ProjectOut & { access_token: string }>("/projects", json({ title, program })),
   giveConsent: (projectId: string) =>
     request<ProjectOut>(`/projects/${projectId}/consent`, { method: "POST" }),
   upload: (projectId: string, file: File) => {
@@ -224,7 +229,7 @@ export const api = {
   },
   project: (projectId: string) => request<ProjectOut>(`/projects/${projectId}`),
   deleteProject: async (projectId: string) => {
-    const res = await fetch(`${API_URL}/projects/${projectId}`, { method: "DELETE" });
+    const res = await fetch(`${API_URL}/projects/${projectId}`, withProjectToken({ method: "DELETE" }));
     if (!res.ok) throw new ApiError(`Gagal menghapus (${res.status}).`, res.status);
   },
   shareLinks: (projectId: string) => request<ShareLinkOut[]>(`/projects/${projectId}/share-links`),
@@ -268,7 +273,7 @@ export const api = {
     request<{ addressed: boolean }>(`/versions/${versionId}/comments/${commentId}`, json({ addressed })),
   brief: (projectId: string) => request<BriefOut>(`/projects/${projectId}/brief`),
   briefText: async (projectId: string) => {
-    const res = await fetch(`${API_URL}/projects/${projectId}/brief.txt`);
+    const res = await fetch(`${API_URL}/projects/${projectId}/brief.txt`, withProjectToken());
     if (!res.ok) throw new ApiError(`Brief gagal dibuat (${res.status}).`, res.status);
     return res.text();
   },

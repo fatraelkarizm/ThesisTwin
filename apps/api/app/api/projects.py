@@ -4,15 +4,22 @@ from typing import Annotated
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, UploadFile, status
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.api.deps import get_storage
+from app.api.deps import get_storage, project_access
 from app.core.config import settings
 from app.db.session import get_session, get_session_factory
-from app.schemas.project import ProjectIn, ProjectOut, ShareLinkOut, UploadOut, VersionOut
+from app.schemas.project import (
+    ProjectCreatedOut,
+    ProjectIn,
+    ProjectOut,
+    ShareLinkOut,
+    UploadOut,
+    VersionOut,
+)
 from app.services import documents as svc
 from app.services import pipeline, privacy
 from app.storage import LocalStorage
 
-router = APIRouter(prefix="/projects", tags=["projects"])
+router = APIRouter(prefix="/projects", tags=["projects"], dependencies=[Depends(project_access)])
 
 SessionDep = Annotated[Session, Depends(get_session)]
 StorageDep = Annotated[LocalStorage, Depends(get_storage)]
@@ -20,8 +27,10 @@ FactoryDep = Annotated[sessionmaker[Session], Depends(get_session_factory)]
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
-def create_project(body: ProjectIn, session: SessionDep) -> ProjectOut:
-    return ProjectOut.model_validate(svc.create_project(session, body.title, body.program))
+def create_project(body: ProjectIn, session: SessionDep) -> ProjectCreatedOut:
+    project, token = svc.create_project(session, body.title, body.program)
+    return ProjectCreatedOut.model_validate({**ProjectOut.model_validate(project).model_dump(),
+                                             "access_token": token})
 
 
 @router.post("/{project_id}/consent")

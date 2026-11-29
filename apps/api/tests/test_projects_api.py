@@ -12,6 +12,26 @@ from tests.test_docx import SAMPLE
 from tests.test_pdf import _pdf
 
 
+class OwnerClient(TestClient):
+    """Klien mahasiswa pemilik: menyimpan kunci akses tiap proyek yang dibuatnya dan
+    mengirimkannya di semua permintaan, seperti browser (lib/project.ts)."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.tokens: list[str] = []
+
+    def request(self, method, url, **kwargs):
+        headers = dict(kwargs.pop("headers", None) or {})
+        if self.tokens and "X-Project-Token" not in headers:
+            headers["X-Project-Token"] = ",".join(self.tokens)
+        response = super().request(method, url, headers=headers, **kwargs)
+        if method.upper() == "POST" and str(url).rstrip("/").endswith("/projects"):
+            token = (response.json() or {}).get("access_token")
+            if token:
+                self.tokens.append(token)
+        return response
+
+
 @pytest.fixture
 def client(tmp_path):
     engine = create_engine(
@@ -27,7 +47,7 @@ def client(tmp_path):
     app.dependency_overrides[get_session] = _session
     app.dependency_overrides[get_session_factory] = lambda: make  # pekerjaan latar belakang
     app.dependency_overrides[get_storage] = lambda: LocalStorage(tmp_path)
-    yield TestClient(app)
+    yield OwnerClient(app)
     app.dependency_overrides.clear()
 
 
