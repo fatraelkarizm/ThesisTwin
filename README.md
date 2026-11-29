@@ -98,8 +98,9 @@ Proposal / Guideline / Feedback / Versions
 | Hallucinated quote | LLM must return a verbatim `quote`; it is fuzzy-matched (character level, tolerates OCR slips) against that page; failure downgrades the element to *needs confirmation* |
 | Invalid JSON | Schema validation, bounded retries, then manual confirmation instead of guessing |
 | PII sent to the LLM | Deterministic redaction (NIM, phone, email) before any LLM call |
-| Unknown accuracy | Precision/recall per element type and evidence correctness against a labelled gold set |
-| Equations / non-text | *Not yet handled*: to be flagged for manual confirmation |
+| Unknown accuracy | Precision/recall per element type against a labelled set ([synthetic results](docs/reports/2026-11-29-eval-ekstraksi-llm.md); no consented real set yet) |
+| Equations / non-text | Scanned (no-text) pages and formula-heavy pages are **flagged** on the proposal page for manual checking; OCR and formula parsing are not implemented |
+| Fabricated LLM evidence | LLM elements are stored only if their quote is found on the cited page; others are discarded and counted in the audit log |
 
 **Technologies** (provisional, to be finalised via ADRs)
 
@@ -107,10 +108,10 @@ Proposal / Guideline / Feedback / Versions
 |---|---|
 | Frontend | Next.js (App Router), TypeScript, Tailwind CSS |
 | Backend | FastAPI, Pydantic v2, SQLAlchemy 2 |
-| Database | SQLite for now. **The abstract promises PostgreSQL + pgvector**; this deviation needs an ADR and a migration test before the pilot |
+| Database | SQLite during development. **The abstract promises PostgreSQL + pgvector**; the deviation is recorded in [ADR-004](docs/adr/ADR-004-database.md) (proposed): PostgreSQL before the pilot, pgvector once guideline retrieval exists. Retrieval is not built yet |
 | Graph | Relational model first |
-| AI | LLM with structured JSON output behind a provider adapter |
-| Security | Consent gate, redaction before LLM, RBAC, audit log |
+| AI | Optional LLM behind an OpenAI-compatible adapter ([ADR-003](docs/adr/ADR-003-llm-provider.md), proposed); currently `deepseek-v4-flash` through the tokenizer.id gateway. Heading-based extraction and all rules work without it |
+| Security | Consent gate, redaction and minimum context before LLM, per-project access key ([ADR-006](docs/adr/ADR-006-project-access.md)), tokenised supervisor links, audit log. No student accounts yet |
 
 **Data sources.** User-uploaded proposals and feedback, campus thesis guidelines, program rubrics, user-supplied literature. Simulated data is always labelled.
 
@@ -136,14 +137,15 @@ Quality checks: `npm run lint && npm run typecheck && npm run build` (web); `ruf
 | Phase | Date | Focus | Deliverable | Status |
 |---|---|---|---|---|
 | Preliminary | done | Problem validation | Abstract, early interviews | Done. Score 86.0/100 ([feedback](docs/feedback/README.md)) |
-| Semifinal | **30 Nov 2026** | Upload, extraction, consistency checks end to end | 10 anonymised proposals (abstract commitment) | At risk: no proposal processed yet ([audit](docs/feedback/baseline-audit.md)) |
+| Semifinal | **30 Nov 2026** | Upload, extraction, consistency checks end to end | 10 anonymised proposals (abstract commitment) | Pipeline works end to end; **only 2 real proposals (team members', not anonymised) and 3 synthetic ones processed**, so the 10-proposal commitment is not met ([audit](docs/feedback/baseline-audit.md)) |
 | Pre-final | `TODO` | Core build | Parser, graph, rules, feedback mapping | Not started beyond parser/verification |
 | Final Day | **16 Dec 2026** | Brief and Defense Stress-Test | Working demo, pilot measurements | Not started |
 | Post-hackathon | `TODO` | Pilot | One study program (Mathematics, per abstract) | Planned |
 
-**Current progress** (honest status)
-- Done: full documentation set; Preliminary abstract transcribed; project scaffold; domain UI components with **simulated, labelled** data; backend status state machine, evidence invariant, SQLite tables (findings, evidence, audit log); PDF page parser; PII redaction; extraction service with schema retry; quote/page verification; accuracy metrics. All unit-tested with a fake LLM.
-- Not yet built: upload API, a real LLM provider (ADR-003), DOCX parsing, dependency graph, rule engine, versioned record and diff, Supervision Brief, Defense Stress-Test. No real proposal has been processed yet.
+**Current progress** (honest status, 29 Nov 2026)
+- **Working end to end:** upload (PDF, DOCX, LaTeX) with consent and versioning; element extraction from chapter headings plus an optional LLM pass in the background with quote verification; deterministic rules from YAML (including item-level pairing of research questions and objectives); findings phrased as questions with evidence pages; per-topic memory across versions (decisions, student and supervisor notes, AI explanations); version diff and change impact; Supervision Brief and supervisor link without an account; Defense Stress-Test that also rehearses rejected findings.
+- **Measured (synthetic only):** on 3 synthetic proposals, heading extraction alone reaches F1 0.59 and heading + LLM 0.98, **the same as the LLM alone** ([report](docs/reports/2026-11-29-eval-ekstraksi-llm.md)). We do not claim better extraction than a plain LLM; the claimed value is verified evidence, rules, memory and the brief, which still need the consistency-review baseline.
+- **Not done:** 10 consented anonymised proposals; a consistency-review baseline; program guideline rules from the Mathematics study program (current section rules are a generic example); OCR and formula parsing; PostgreSQL and retrieval; student accounts.
 
 **Member contributions.** `TODO` (per member)
 
@@ -181,7 +183,7 @@ Baseline readiness (LLM-only runner, gold set, measurement protocol) is tracked 
 | Supervisor feels replaced | Positioned as a preparation and memory layer |
 | Campus rules differ | Campus-specific policy packs |
 
-**Privacy.** Explicit consent before upload, redaction of NIM / phone / email before any LLM call, minimum context sent, identity separated from research content, no training on user documents without separate consent, permanent deletion on request. Whether the chosen LLM provider stores or trains on data **still needs to be verified**.
+**Privacy.** Explicit consent before upload, redaction of NIM / phone / email before any LLM call, minimum context sent, identity separated from research content, no training on user documents without separate consent, permanent deletion on request. The LLM gateway (tokenizer.id) states it does not store prompt or response content, but it routes each request to the cheapest available third-party provider, whose own policy applies; the downstream provider is therefore not known per request ([ADR-003](docs/adr/ADR-003-llm-provider.md)). The upload consent says so explicitly.
 
 **Sustainability.** Institutional licences per program or faculty; free student tier with a project limit; campus-hosted deployment for high-privacy needs; student thesis content is never monetised.
 
