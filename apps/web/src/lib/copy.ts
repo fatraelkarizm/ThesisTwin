@@ -176,6 +176,13 @@ export const copy = {
     panelCount: (n: number) => `${n} elemen terbaca`,
     panelEmpty: "Belum terbaca dari dokumen. Kalau bagian ini ada, tambahkan manual di bawah dengan kutipan aslinya.",
     cardsTitle: "Elemen terbaca",
+    simulate: "Kalau ini diubah?",
+    simulateOn: "Selesai simulasi",
+    simulateHint: "Klik bagian yang ingin kamu ubah. Bagian yang ikut perlu dicek ulang akan menyala.",
+    simulateTitle: (label: string) => `Kalau ${label.toLowerCase()} diubah`,
+    simulateNone: "Tidak ada bagian lain yang tercatat bergantung pada bagian ini.",
+    simulateAffected: "perlu dicek",
+    simulateNoItems: "belum terbaca di proposal",
     noText: (where: string, list: string) =>
       `${where} ${list} tidak berisi teks yang bisa dibaca (hasil pindai atau gambar). Elemen di sana belum terbaca; tambahkan manual bila ada.`,
     mathHeavy: (where: string, list: string) =>

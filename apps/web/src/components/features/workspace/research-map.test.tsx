@@ -4,7 +4,7 @@ import { useState } from "react";
 import { describe, expect, it } from "vitest";
 import type { ElementOut, ElementType, OntologyOut } from "@/lib/api";
 import { copy } from "@/lib/copy";
-import { numberElements, ResearchMap, splitTitle, TypePanel } from "./ResearchMap";
+import { ImpactPanel, numberElements, ResearchMap, splitTitle, TypePanel } from "./ResearchMap";
 
 const ontology: OntologyOut = {
   element_types: [
@@ -15,6 +15,12 @@ const ontology: OntologyOut = {
   ],
   relations: [],
   map: ["research_question", "objective", "method", "analysis"],
+  impact: {
+    research_question: [
+      { affected: "objective", check: "apakah tujuan masih menjawab rumusan masalah yang baru" },
+      { affected: "analysis", check: "apakah analisis masih menjawab pertanyaan" },
+    ],
+  },
 };
 
 const el = (id: string, type: ElementType, content: string, page: number): ElementOut => ({
@@ -75,5 +81,30 @@ describe("ResearchMap", () => {
     await userEvent.click(screen.getByRole("button", { name: /Analisis/ }));
     expect(screen.getByText(copy.workspace.panelCount(1))).toBeInTheDocument();
     expect(screen.getByText("A1")).toBeInTheDocument();
+  });
+});
+
+describe("Simulasi dampak", () => {
+  it("bagian yang bergantung menyala dan panel menyebut apa yang dicek serta butirnya", () => {
+    const numbered = numberElements(elements, ontology);
+    render(
+      <>
+        <ResearchMap
+          ontology={ontology}
+          numbered={numbered}
+          gaps={[]}
+          selected="research_question"
+          onSelect={() => {}}
+          simulating
+          affected={new Set(["objective", "analysis"] as ElementType[])}
+          onToggleSimulate={() => {}}
+        />
+        <ImpactPanel ontology={ontology} changed="research_question" numbered={numbered} />
+      </>,
+    );
+    expect(screen.getAllByText(copy.workspace.simulateAffected)).toHaveLength(2);
+    expect(screen.getByText("apakah analisis masih menjawab pertanyaan")).toBeInTheDocument();
+    expect(screen.getByText("A1")).toBeInTheDocument(); // butir analisis yang terdampak
+    expect(screen.getByText(copy.workspace.simulateNoItems)).toBeInTheDocument(); // belum ada tujuan
   });
 });

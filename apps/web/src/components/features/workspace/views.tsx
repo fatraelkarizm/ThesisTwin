@@ -20,7 +20,7 @@ import { AddElementForm } from "./ElementsPanel";
 import { TopicThread } from "@/components/features/topic/TopicThread";
 import { FindingGroup, groupFindings, isOpen } from "./FindingGroup";
 import { ProjectPage, type ProjectContext } from "./ProjectPage";
-import { ElementCard, numberElements, ResearchMap, TypePanel } from "./ResearchMap";
+import { ElementCard, ImpactPanel, numberElements, ResearchMap, TypePanel } from "./ResearchMap";
 import { FeedbackPanel } from "./FeedbackPanel";
 import { CommentsPanel, SharePanel } from "./SidePanels";
 import { StressPanel } from "./StressPanel";
@@ -55,6 +55,7 @@ export function ProposalView({ version, unit, reload }: ProjectContext) {
   const w = copy.workspace;
   const { data, setData, error, setError } = useVersionData(version.id, loadProposal);
   const [picked, setPicked] = useState<ElementType | null>(null);
+  const [simulating, setSimulating] = useState(false);
   const [reading, setReading] = useState(false);
   const [readNote, setReadNote] = useState<string | null>(null);
   if (!data) return <ErrorNote error={error} />;
@@ -141,12 +142,19 @@ export function ProposalView({ version, unit, reload }: ProjectContext) {
           gaps={graph.gaps}
           selected={selected}
           onSelect={setPicked}
+          simulating={simulating}
+          onToggleSimulate={() => setSimulating((on) => !on)}
+          affected={new Set((ontology.impact[selected] ?? []).map((c) => c.affected))}
         />
-        <TypePanel
-          info={types.get(selected)}
-          items={numbered.filter((n) => n.el.type === selected)}
-          where={where}
-        />
+        {simulating ? (
+          <ImpactPanel ontology={ontology} changed={selected} numbered={numbered} />
+        ) : (
+          <TypePanel
+            info={types.get(selected)}
+            items={numbered.filter((n) => n.el.type === selected)}
+            where={where}
+          />
+        )}
       </div>
 
       <section aria-labelledby="elements-title" className="space-y-3">

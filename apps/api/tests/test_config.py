@@ -74,5 +74,7 @@ def test_ontology_endpoint_serves_labels_codes_and_map(client):  # noqa: F811
     assert types["method"]["short"] == "Desain" and types["research_question"]["code"] == "R"
     assert types["objective"]["short"] == "Tujuan"  # tanpa short -> label
     assert body["map"][0] == "research_question"
+    affected = {c["affected"] for c in body["impact"]["research_question"]}
+    assert {"objective", "method", "analysis"} <= affected
     rq_obj = {"source": "research_question", "target": "objective", "type": "addresses"}
     assert {**rq_obj, "granularity": "item"} in body["relations"]

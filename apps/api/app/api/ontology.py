@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.schemas.ontology import ElementTypeOut, OntologyOut, RelationOut
+from app.schemas.ontology import ElementTypeOut, ImpactCheckOut, OntologyOut, RelationOut
 from app.services import config
 
 router = APIRouter()
@@ -20,4 +20,8 @@ def get_ontology() -> OntologyOut:
         RelationOut(source=r.source, target=r.target, type=r.type, granularity=r.granularity)
         for r in ont.relations
     ]
-    return OntologyOut(element_types=types, relations=relations, map=ont.map)
+    impact = {
+        src: [ImpactCheckOut(affected=c.affected, check=c.check) for c in checks]
+        for src, checks in ont.impact.items()
+    }
+    return OntologyOut(element_types=types, relations=relations, map=ont.map, impact=impact)

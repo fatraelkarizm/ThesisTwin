@@ -43,13 +43,26 @@ interface ResearchMapProps {
   gaps: GraphOut["gaps"];
   selected: ElementType;
   onSelect: (type: ElementType) => void;
+  /** Mode simulasi: tipe yang ikut perlu dicek ulang bila `selected` diubah. */
+  affected?: Set<ElementType>;
+  simulating?: boolean;
+  onToggleSimulate?: () => void;
 }
 
 const COLS = 3;
 
 /** Peta alur proposal: kotak per tipe elemen (urutan dari `map` di ontologi), berkelok tiga kolom
  *  agar terbaca seperti alur Bab I -> Bab III. */
-export function ResearchMap({ ontology, numbered, gaps, selected, onSelect }: ResearchMapProps) {
+export function ResearchMap({
+  ontology,
+  numbered,
+  gaps,
+  selected,
+  onSelect,
+  affected,
+  simulating = false,
+  onToggleSimulate,
+}: ResearchMapProps) {
   const w = copy.workspace;
   const types = new Map(ontology.element_types.map((t) => [t.id, t]));
   const slots = ontology.map.map((id, i) => {
@@ -63,10 +76,24 @@ export function ResearchMap({ ontology, numbered, gaps, selected, onSelect }: Re
     <div className="rounded-card border border-line bg-surface">
       <div className="flex items-center justify-between border-b border-line px-4 py-3">
         <h2 className="text-base font-semibold">{w.mapTitle}</h2>
-        <p className="flex gap-3 text-xs text-muted">
-          <span>● {w.mapRead}</span>
-          <span>○ {w.mapUnread}</span>
-        </p>
+        <div className="flex items-center gap-3">
+          <p className="hidden gap-3 text-xs text-muted sm:flex">
+            <span>● {w.mapRead}</span>
+            <span>○ {w.mapUnread}</span>
+          </p>
+          {onToggleSimulate ? (
+            <button
+              type="button"
+              aria-pressed={simulating}
+              onClick={onToggleSimulate}
+              className={`min-h-9 rounded-lg border px-3 text-xs font-medium ${
+                simulating ? "border-tone-warning-fg bg-tone-warning-bg text-tone-warning-fg" : "border-line"
+              }`}
+            >
+              {simulating ? w.simulateOn : w.simulate}
+            </button>
+          ) : null}
+        </div>
       </div>
       <div className="overflow-x-auto bg-background p-4 md:p-6">
         <div className="grid min-w-140 grid-cols-[1fr_2rem_1fr_2rem_1fr] items-center gap-y-1">
@@ -75,6 +102,7 @@ export function ResearchMap({ ontology, numbered, gaps, selected, onSelect }: Re
             const items = numbered.filter((n) => n.el.type === s.id);
             const next = slots[i + 1];
             const isSelected = selected === s.id;
+            const isAffected = simulating && !isSelected && affected?.has(s.id);
             return (
               <Fragment key={s.id}>
                 <button
@@ -84,13 +112,24 @@ export function ResearchMap({ ontology, numbered, gaps, selected, onSelect }: Re
                   style={cell(s.row, s.col)}
                   className={`min-h-20 rounded-card px-3 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-brand ${
                     isSelected
-                      ? "border-2 border-brand bg-brand-soft"
-                      : items.length
+                      ? simulating
+                        ? "border-2 border-tone-warning-fg bg-tone-warning-bg"
+                        : "border-2 border-brand bg-brand-soft"
+                      : isAffected
+                        ? "border-2 border-dashed border-tone-warning-fg bg-surface"
+                        : items.length
                         ? "border border-foreground/40 bg-surface"
                         : "border border-dashed border-line bg-surface-muted"
                   }`}
                 >
-                  <span className="block text-sm font-semibold">{info?.short ?? s.id}</span>
+                  <span className="flex items-center justify-between gap-2 text-sm font-semibold">
+                    {info?.short ?? s.id}
+                    {isAffected ? (
+                      <span className="rounded bg-tone-warning-bg px-1.5 text-[11px] font-medium text-tone-warning-fg">
+                        {w.simulateAffected}
+                      </span>
+                    ) : null}
+                  </span>
                   <span className={`mt-1 block text-xs ${items.length ? "text-brand-strong" : "text-muted"}`}>
                     {items.length ? `● ${items.map((n) => n.code).join(" · ")}` : `○ ${w.mapUnread}`}
                   </span>
@@ -211,5 +250,43 @@ export function ElementCard({ item, info, where, pairs }: ElementCardProps) {
         </p>
       </details>
     </article>
+  );
+}
+
+interface ImpactPanelProps {
+  ontology: OntologyOut;
+  changed: ElementType;
+  numbered: Numbered[];
+}
+
+/** "Kalau bagian ini diubah": bagian lain yang perlu dicek ulang (tabel dampak di ontologi) dan
+ *  butirnya. Hanya menunjukkan ketergantungan; keputusan merevisi tetap di mahasiswa. */
+export function ImpactPanel({ ontology, changed, numbered }: ImpactPanelProps) {
+  const w = copy.workspace;
+  const types = new Map(ontology.element_types.map((t) => [t.id, t]));
+  const checks = ontology.impact[changed] ?? [];
+  return (
+    <aside className="rounded-card border border-tone-warning-fg bg-surface" aria-live="polite">
+      <div className="border-b border-line px-4 py-3">
+        <h2 className="text-base font-semibold">{w.simulateTitle(types.get(changed)?.label ?? changed)}</h2>
+        <p className="text-xs text-muted">{w.simulateHint}</p>
+      </div>
+      {checks.length ? (
+        <ol className="divide-y divide-line">
+          {checks.map((c) => {
+            const codes = numbered.filter((n) => n.el.type === c.affected).map((n) => n.code);
+            return (
+              <li key={c.affected} className="px-4 py-3">
+                <p className="text-sm font-semibold">{types.get(c.affected)?.label ?? c.affected}</p>
+                <p className="mt-0.5 text-sm">{c.check}</p>
+                <p className="mt-1 text-xs text-muted">{codes.length ? codes.join(" · ") : w.simulateNoItems}</p>
+              </li>
+            );
+          })}
+        </ol>
+      ) : (
+        <p className="px-4 py-6 text-sm text-muted">{w.simulateNone}</p>
+      )}
+    </aside>
   );
 }

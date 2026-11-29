@@ -138,6 +138,8 @@ export interface OntologyOut {
   element_types: { id: ElementType; label: string; short: string; code: string; layer: number }[];
   relations: { source: ElementType; target: ElementType; type: string; granularity: "type" | "item" }[];
   map: ElementType[];
+  /** Bila elemen bertipe <kunci> berubah, tipe `affected` perlu dicek ulang. */
+  impact: Partial<Record<ElementType, { affected: ElementType; check: string }[]>>;
 }
 
 export interface GraphOut {
