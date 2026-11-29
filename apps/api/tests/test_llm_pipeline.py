@@ -46,7 +46,8 @@ def _el(type_: str, quote: str, page: int) -> dict:
 
 
 def _project(client):  # noqa: F811
-    pid = client.post("/projects", json={"title": "S", "program": "matematika"}).json()["id"]
+    body = {"title": "S", "program": "matematika", "ai_allowed": True}  # izin AI pihak ketiga
+    pid = client.post("/projects", json=body).json()["id"]
     client.post(f"/projects/{pid}/consent")
     return pid
 

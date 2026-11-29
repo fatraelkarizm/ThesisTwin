@@ -11,6 +11,7 @@ from app.schemas.project import (
     ProjectCreatedOut,
     ProjectIn,
     ProjectOut,
+    ProjectPatch,
     ShareLinkOut,
     UploadOut,
     VersionOut,
@@ -28,9 +29,15 @@ FactoryDep = Annotated[sessionmaker[Session], Depends(get_session_factory)]
 
 @router.post("", status_code=status.HTTP_201_CREATED)
 def create_project(body: ProjectIn, session: SessionDep) -> ProjectCreatedOut:
-    project, token = svc.create_project(session, body.title, body.program)
+    project, token = svc.create_project(session, body.title, body.program, body.ai_allowed)
     return ProjectCreatedOut.model_validate({**ProjectOut.model_validate(project).model_dump(),
                                              "access_token": token})
+
+
+@router.patch("/{project_id}")
+def update_project(project_id: str, body: ProjectPatch, session: SessionDep) -> ProjectOut:
+    """Izin AI pihak ketiga bisa diubah kapan saja; berlaku untuk pembacaan berikutnya."""
+    return ProjectOut.model_validate(svc.set_ai_allowed(session, project_id, body.ai_allowed))
 
 
 @router.post("/{project_id}/consent")

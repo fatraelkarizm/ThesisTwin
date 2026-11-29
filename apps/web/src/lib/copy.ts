@@ -97,7 +97,9 @@ export const copy = {
     programs: { matematika: "Matematika" },
     file: "File draf",
     consent:
-      "Saya setuju draf ini diproses untuk cek konsistensi. Isi Bab I–III dapat dikirim ke penyedia AI pihak ketiga lewat gateway yang tidak menyimpan isinya; penyedia model tunduk pada kebijakan privasinya masing-masing. NIM, nomor telepon, dan email disamarkan dulu, sedangkan sampul, lembar pengesahan, dan daftar pustaka tidak dikirim. ThesisTwin tidak memakai draf ini untuk melatih model.",
+      "Saya setuju draf ini disimpan dan diproses untuk cek konsistensi. ThesisTwin tidak memakai draf ini untuk melatih model.",
+    aiConsent:
+      "Opsional: izinkan AI pihak ketiga membaca Bab I–III agar elemen dengan judul tidak baku ikut terbaca. Teks dikirim lewat gateway yang tidak menyimpan isinya; penyedia model tunduk pada kebijakan privasinya masing-masing. NIM, telepon, dan email disamarkan; sampul, lembar pengesahan, dan daftar pustaka tidak dikirim. Tanpa izin ini semua fitur tetap jalan dan tidak ada teks yang dikirim keluar.",
     submit: "Unggah",
     submitting: "Mengunggah…",
     newProject: "Mulai proyek baru",
@@ -286,9 +288,14 @@ export const copy = {
     revoked: "Dicabut",
     expired: "Kedaluwarsa",
     revoke: "Cabut",
+    aiTitle: "AI pihak ketiga",
+    aiOn: "Diizinkan: Bab I–III (tanpa NIM, telepon, email, sampul, pengesahan, daftar pustaka) boleh dibaca AI pihak ketiga untuk ekstraksi dan penjelasan temuan.",
+    aiOff: "Mode lokal: tidak ada teks proyek yang dikirim ke luar. Ekstraksi dari judul bab, aturan, memori, simulasi, dan brief tetap jalan; penjelasan AI dan pembacaan AI mati.",
+    aiAllow: "Izinkan AI",
+    aiDisallow: "Matikan AI (mode lokal)",
     dangerTitle: "Hapus proyek permanen",
     dangerDescription:
-      "Menghapus semua versi, file unggahan, elemen, temuan, pertanyaan stress-test, dan tautan dosen. Tidak bisa dibatalkan. Audit log hanya menyimpan catatan bahwa proyek ini dihapus, tanpa isinya.",
+      "Menghapus semua versi, file unggahan, elemen, temuan, riwayat & catatan temuan, feedback dosen yang ditempel, pertanyaan stress-test, dan tautan dosen. Tidak bisa dibatalkan. Audit log hanya menyimpan catatan bahwa proyek ini dihapus, tanpa isinya.",
     confirmLabel: (title: string) => `Ketik judul proyek untuk konfirmasi: ${title}`,
     delete: "Hapus permanen",
     deleted: "Proyek sudah dihapus.",

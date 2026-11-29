@@ -44,6 +44,15 @@ export function Settings() {
     setLinks((prev) => prev.map((l) => (l.id === linkId ? updated : l)));
   }
 
+  async function toggleAi() {
+    if (!project) return;
+    try {
+      setProject(await api.setAiAllowed(project.id, project.ai_allowed === false));
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : String(e));
+    }
+  }
+
   async function remove() {
     if (!project) return;
     try {
@@ -70,6 +79,15 @@ export function Settings() {
         <p className="text-sm text-muted">{t.none}</p>
       ) : (
         <>
+          <Section title={t.aiTitle}>
+            <div className="flex flex-wrap items-start justify-between gap-3 rounded-card border border-line bg-surface p-4">
+              <p className="max-w-xl text-sm">{project.ai_allowed === false ? t.aiOff : t.aiOn}</p>
+              <Button variant="secondary" onClick={toggleAi} aria-pressed={project.ai_allowed !== false}>
+                {project.ai_allowed === false ? t.aiAllow : t.aiDisallow}
+              </Button>
+            </div>
+          </Section>
+
           <Section title={t.linksTitle} description={t.linksDescription}>
             {links.length === 0 ? (
               <p className="text-sm text-muted">{t.noLinks}</p>

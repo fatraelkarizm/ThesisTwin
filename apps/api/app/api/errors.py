@@ -39,6 +39,10 @@ _MAP: dict[type[Exception], tuple[int, str]] = {
         status.HTTP_503_SERVICE_UNAVAILABLE,
         "Penjelasan AI belum aktif: LLM belum dikonfigurasi.",
     ),
+    explain.AINotAllowed: (
+        status.HTTP_403_FORBIDDEN,
+        "AI pihak ketiga belum diizinkan untuk proyek ini (mode lokal). Ubah di Pengaturan.",
+    ),
     explain.ExplanationFailed: (
         status.HTTP_502_BAD_GATEWAY,
         "AI belum bisa memberi penjelasan yang memenuhi aturan. Coba lagi nanti.",

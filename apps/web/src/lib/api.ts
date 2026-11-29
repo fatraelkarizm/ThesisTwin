@@ -10,6 +10,7 @@ export interface ProjectOut {
   title: string;
   program: string;
   consent_at: string | null;
+  ai_allowed: boolean | null;
 }
 
 export interface VersionOut {
@@ -229,8 +230,10 @@ const json = (body: unknown): RequestInit => ({
 });
 
 export const api = {
-  createProject: (title: string, program: string) =>
-    request<ProjectOut & { access_token: string }>("/projects", json({ title, program })),
+  createProject: (title: string, program: string, aiAllowed = false) =>
+    request<ProjectOut & { access_token: string }>("/projects", json({ title, program, ai_allowed: aiAllowed })),
+  setAiAllowed: (projectId: string, allowed: boolean) =>
+    request<ProjectOut>(`/projects/${projectId}`, { ...json({ ai_allowed: allowed }), method: "PATCH" }),
   giveConsent: (projectId: string) =>
     request<ProjectOut>(`/projects/${projectId}/consent`, { method: "POST" }),
   upload: (projectId: string, file: File) => {

@@ -26,7 +26,8 @@ def test_verdict_terms_are_whole_words():
 
 @pytest.fixture
 def finding(client):  # noqa: F811
-    pid = client.post("/projects", json={"title": "S", "program": "matematika"}).json()["id"]
+    body = {"title": "S", "program": "matematika", "ai_allowed": True}  # izin AI pihak ketiga
+    pid = client.post("/projects", json=body).json()["id"]
     client.post(f"/projects/{pid}/consent")
     vid = _upload(client, pid, _doc(RQ1))
     (f,) = _rq_obj(client, vid)

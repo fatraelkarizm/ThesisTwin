@@ -20,7 +20,7 @@ from app.domain.verification import Verdict
 from app.llm import provider
 from app.llm.openai_compat import LLMError
 from app.services import audit, config, review
-from app.services.documents import AddedVersion, ingest_upload
+from app.services.documents import AddedVersion, ai_allowed, ingest_upload
 from app.services.extraction import extract_elements
 from app.storage import LocalStorage
 
@@ -85,8 +85,8 @@ def run_llm_job(factory: sessionmaker[Session], version_id: str) -> None:
 
 
 def _start_ai(session: Session, version: DocumentVersion) -> bool:
-    if provider.configured_client() is None:
-        return False
+    if provider.configured_client() is None or not ai_allowed(version.document.project):
+        return False  # LLM mati, atau mode lokal: tidak ada teks yang dikirim keluar
     version.ai_status = "running"
     session.commit()
     return True

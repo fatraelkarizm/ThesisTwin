@@ -6,6 +6,11 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 class ProjectIn(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     program: str = Field(min_length=1, max_length=80)
+    ai_allowed: bool = False  # mode lokal kecuali mahasiswa mengizinkan AI pihak ketiga
+
+
+class ProjectPatch(BaseModel):
+    ai_allowed: bool
 
 
 class ProjectOut(BaseModel):
@@ -15,6 +20,7 @@ class ProjectOut(BaseModel):
     title: str
     program: str
     consent_at: datetime | None
+    ai_allowed: bool | None = None  # None = proyek lama (AI diizinkan)
 
 
 class ProjectCreatedOut(ProjectOut):

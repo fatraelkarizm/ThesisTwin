@@ -57,6 +57,9 @@ class Project(Base):
     created_at: Mapped[datetime] = mapped_column(default=_utcnow)
     # SHA-256 kunci akses (services/access.py). None = proyek lama sebelum kunci diwajibkan.
     access_hash: Mapped[str | None] = mapped_column(String(64), default=None)
+    # Izin AI pihak ketiga membaca isi proposal. None = proyek lama (diizinkan, perilaku lama);
+    # proyek baru False sampai mahasiswa mencentang izin (mode lokal).
+    ai_allowed: Mapped[bool | None] = mapped_column(default=None)
 
     documents: Mapped[list["Document"]] = relationship(
         back_populates="project", cascade="all, delete-orphan"

@@ -10,18 +10,23 @@ from pydantic import BaseModel, Field, ValidationError, field_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.db.models import ElementRow, TopicNoteRow
+from app.db.models import ElementRow, Project, TopicNoteRow
 from app.domain.guardrails import verdict_terms_in
 from app.domain.redaction import redact
 from app.llm import provider
 from app.llm.openai_compat import LLMError
 from app.services import audit, topics
+from app.services.documents import ai_allowed
 from app.services.rules import rule_meta
 from app.services.topics import AUTHOR_LABEL
 
 
 class LLMUnavailable(RuntimeError):
     """LLM belum dikonfigurasi (BASE_URL, API_KEY, LLM_MODEL)."""
+
+
+class AINotAllowed(PermissionError):
+    """Mode lokal: mahasiswa belum mengizinkan AI pihak ketiga membaca proyek ini."""
 
 
 class ExplanationFailed(RuntimeError):
@@ -75,6 +80,9 @@ def explain(session: Session, finding_id: str, max_attempts: int = 3) -> TopicNo
     if client is None:
         raise LLMUnavailable()
     finding, topic = topics.finding_topic(session, finding_id)
+    project = session.get(Project, finding.project_id) if finding.project_id else None
+    if project is None or not ai_allowed(project):
+        raise AINotAllowed(finding_id)
     rule = rule_meta().get(finding.rule_id)
     ids = [e.element_id for e in finding.evidence if e.element_id]
     quotes = list(session.scalars(select(ElementRow).where(ElementRow.id.in_(ids))))

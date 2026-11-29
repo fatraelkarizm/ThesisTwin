@@ -28,6 +28,7 @@ export function UploadForm() {
   const [program, setProgram] = useState<keyof typeof u.programs>("matematika");
   const [file, setFile] = useState<File | null>(null);
   const [consent, setConsent] = useState(false);
+  const [aiConsent, setAiConsent] = useState(false);
   const [state, setState] = useState<State>({ kind: "idle" });
 
   useEffect(() => {
@@ -56,7 +57,7 @@ export function UploadForm() {
     try {
       let pid = projectId;
       if (!pid) {
-        const created = await api.createProject(title.trim() || u.projectTitlePlaceholder, program);
+        const created = await api.createProject(title.trim() || u.projectTitlePlaceholder, program, aiConsent);
         pid = created.id;
         saveProjectToken(pid, created.access_token); // sebelum request lain: semuanya butuh kunci
         saveProjectId(pid);
@@ -179,6 +180,18 @@ export function UploadForm() {
             />
             <span>{u.consent}</span>
           </label>
+          {projectId ? null : (
+            <label className="flex items-start gap-3 rounded-lg border border-dashed border-line p-3 text-sm">
+              <input
+                name="ai-consent"
+                type="checkbox"
+                checked={aiConsent}
+                onChange={(e) => setAiConsent(e.target.checked)}
+                className="mt-0.5 size-4 accent-brand"
+              />
+              <span className="text-muted">{u.aiConsent}</span>
+            </label>
+          )}
 
           <Button type="submit" disabled={!consent || state.kind === "busy"}>
             {state.kind === "busy" ? u.submitting : u.submit}

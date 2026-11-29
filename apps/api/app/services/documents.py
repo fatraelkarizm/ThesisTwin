@@ -45,10 +45,18 @@ def _content_key(parsed: dict[str, Any]) -> str:
     return hashlib.sha256(payload.encode()).hexdigest()
 
 
-def create_project(session: Session, title: str, program: str) -> tuple[Project, str]:
+def create_project(
+    session: Session, title: str, program: str, ai_allowed: bool = False
+) -> tuple[Project, str]:
     """Kembalikan proyek dan kunci aksesnya. Kunci hanya diberikan sekali; server menyimpan hash."""
     token, digest = access.new_token()
-    project = Project(id=str(uuid.uuid4()), title=title, program=program, access_hash=digest)
+    project = Project(
+        id=str(uuid.uuid4()),
+        title=title,
+        program=program,
+        access_hash=digest,
+        ai_allowed=ai_allowed,
+    )
     session.add(project)
     session.commit()
     return project, token
@@ -179,3 +187,16 @@ def _get_project(session: Session, project_id: str) -> Project:
     if project is None:
         raise ProjectNotFound(project_id)
     return project
+
+
+def set_ai_allowed(session: Session, project_id: str, allowed: bool) -> Project:
+    project = _get_project(session, project_id)
+    project.ai_allowed = allowed
+    audit.record(session, "mahasiswa", "ai_permission", "project", project_id, {"allowed": allowed})
+    session.commit()
+    return project
+
+
+def ai_allowed(project: Project) -> bool:
+    """Proyek lama (None) tetap memakai perilaku lama: AI diizinkan."""
+    return project.ai_allowed is not False
