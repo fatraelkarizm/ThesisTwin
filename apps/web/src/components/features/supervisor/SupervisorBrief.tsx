@@ -3,6 +3,7 @@
 import { CircleAlert, Printer } from "lucide-react";
 import { useEffect, useState } from "react";
 import { BriefDocument } from "@/components/domain/BriefDocument";
+import { TopicThread } from "@/components/features/topic/TopicThread";
 import { Button } from "@/components/ui/Button";
 import { api, ApiError, type BriefFindingOut, type BriefOut, type StressQuestionOut } from "@/lib/api";
 import { copy } from "@/lib/copy";
@@ -59,6 +60,7 @@ export function SupervisorBrief({ token }: { token: string }) {
           decided={decided}
           onDecide={decide}
           onRate={rate}
+          renderThread={(id) => <TopicThread findingId={id} token={token} />}
           actions={
             <Button variant="secondary" className="print:hidden" onClick={() => window.print()}>
               <Printer aria-hidden="true" className="size-4" />

@@ -19,6 +19,8 @@ Guardrail yang tetap berlaku ([AGENTS.md](../../AGENTS.md) §3): LLM tidak memut
 6. **Gagal = jatuh ke judul bab.** Error jaringan, kunci, kuota, atau format tidak menggagalkan unggahan; audit mencatat `failed: true`. Pesan error tidak memuat isi respons provider.
 7. **Test tidak pernah memanggil LLM sungguhan:** `tests/conftest.py` mematikan klien untuk semua test; test LLM memakai klien palsu.
 
+8. **Penjelasan temuan (2026-11-29).** `POST /findings/{id}/explain` memakai adapter yang sama: LLM membaca temuan, kutipan bukti, dan utas memori topiknya (catatan mahasiswa/dosen, keputusan sebelumnya), semua diredaksi, lalu mengembalikan penjelasan singkat dan 1–3 pertanyaan. Keluaran yang bukan pertanyaan atau memuat kata vonis ([guardrails.py](../../apps/api/app/domain/guardrails.py)) ditolak. Hasil disimpan di utas sebagai catatan berlabel AI dan hanya dibuat atas permintaan mahasiswa.
+
 ## Konsekuensi
 
 - Proposal dengan judul bab tidak baku tetap bisa terbaca, dengan biaya token per unggahan (sekitar 18.000 karakter untuk proposal 16 halaman, 53.000 karakter untuk 41 halaman).

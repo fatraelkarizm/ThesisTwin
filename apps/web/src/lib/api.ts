@@ -105,6 +105,22 @@ export interface BriefOut {
   open_summary: string[]; // satu baris per aturan
 }
 
+/** Satu catatan di utas memori topik (lintas versi). */
+export interface NoteOut {
+  id: number;
+  author: "student" | "supervisor" | "system" | "ai";
+  kind: "note" | "event" | "explanation";
+  text: string;
+  version_no: number | null;
+  ai_generated: boolean;
+  at: string;
+}
+
+export interface TopicThreadOut {
+  topic: { id: string; rule_id: string; title: string };
+  notes: NoteOut[];
+}
+
 /** Ontologi dari server (apps/api/config/ontology.yaml): label, kode, dan urutan peta. */
 export interface OntologyOut {
   element_types: { id: ElementType; label: string; short: string; code: string; layer: number }[];
@@ -128,7 +144,7 @@ export interface ShareLinkOut {
 export interface StressQuestionOut {
   id: string;
   position: number;
-  kind: "finding" | "gap" | "unverified" | "baseline";
+  kind: "finding" | "gap" | "unverified" | "baseline" | "defense";
   text: string;
   reason: string;
   answer: string | null;
@@ -232,8 +248,15 @@ export const api = {
     request<StressQuestionOut>(`/share/${token}/stress-questions/${questionId}/rating`, json({ score })),
   check: (versionId: string) => request<FindingApi[]>(`/versions/${versionId}/check`, { method: "POST" }),
   findings: (versionId: string) => request<FindingApi[]>(`/versions/${versionId}/findings`),
-  setStatus: (findingId: string, target: "student_confirmed" | "rejected") =>
-    request<FindingApi>(`/findings/${findingId}/status`, json({ target })),
+  setStatus: (findingId: string, target: "student_confirmed" | "rejected", note?: string) =>
+    request<FindingApi>(`/findings/${findingId}/status`, json({ target, note: note || null })),
+  topic: (findingId: string) => request<TopicThreadOut>(`/findings/${findingId}/topic`),
+  addNote: (findingId: string, text: string) => request<NoteOut>(`/findings/${findingId}/notes`, json({ text })),
+  explain: (findingId: string) => request<NoteOut>(`/findings/${findingId}/explain`, { method: "POST" }),
+  sharedTopic: (token: string, findingId: string) =>
+    request<TopicThreadOut>(`/share/${token}/findings/${findingId}/topic`),
+  sharedNote: (token: string, findingId: string, text: string) =>
+    request<NoteOut>(`/share/${token}/findings/${findingId}/notes`, json({ text })),
   comments: (projectId: string) => request<CommentStatusOut[]>(`/projects/${projectId}/comments`),
   reviewComment: (versionId: string, commentId: string, addressed: boolean) =>
     request<{ addressed: boolean }>(`/versions/${versionId}/comments/${commentId}`, json({ addressed })),

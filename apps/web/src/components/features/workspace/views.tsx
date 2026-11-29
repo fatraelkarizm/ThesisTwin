@@ -17,6 +17,7 @@ import {
 import { copy } from "@/lib/copy";
 import type { Finding } from "@/types/domain";
 import { AddElementForm } from "./ElementsPanel";
+import { TopicThread } from "@/components/features/topic/TopicThread";
 import { FindingGroup, groupFindings, isOpen } from "./FindingGroup";
 import { ProjectPage, type ProjectContext } from "./ProjectPage";
 import { ElementCard, numberElements, ResearchMap, TypePanel } from "./ResearchMap";
@@ -191,9 +192,9 @@ export function FindingsView({ version, unit }: ProjectContext) {
     }
   }
 
-  async function decide(id: string, target: "student_confirmed" | "rejected") {
+  async function decide(id: string, target: "student_confirmed" | "rejected", note?: string) {
     try {
-      const updated = await api.setStatus(id, target);
+      const updated = await api.setStatus(id, target, note);
       setData((data ?? []).map((f) => (f.id === id ? updated : f)));
     } catch (e) {
       setError(message(e));
@@ -236,7 +237,8 @@ export function FindingsView({ version, unit }: ProjectContext) {
               <FindingGroup
                 group={g}
                 onConfirm={(id) => decide(id, "student_confirmed")}
-                onReject={(id) => decide(id, "rejected")}
+                onReject={(id, note) => decide(id, "rejected", note)}
+                renderThread={(id) => <TopicThread findingId={id} />}
               />
             </li>
           ))}

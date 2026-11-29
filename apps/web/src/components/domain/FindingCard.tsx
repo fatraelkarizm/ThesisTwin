@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { copy } from "@/lib/copy";
@@ -7,15 +8,18 @@ import { ConfidenceMeter } from "./ConfidenceMeter";
 import { EvidenceChip } from "./EvidenceChip";
 import { FindingGuidance } from "./FindingGuidance";
 import { PriorityTag } from "./PriorityTag";
+import { RejectControl } from "./RejectControl";
 import { StatusBadge } from "./StatusBadge";
 
 interface FindingCardProps {
   finding: Finding;
   onConfirm?: (id: string) => void;
-  onReject?: (id: string) => void;
+  onReject?: (id: string, note?: string) => void;
+  /** Slot utas memori topik (fitur pemanggil yang memuat datanya). */
+  thread?: ReactNode;
 }
 
-export function FindingCard({ finding, onConfirm, onReject }: FindingCardProps) {
+export function FindingCard({ finding, onConfirm, onReject, thread }: FindingCardProps) {
   const hasEvidence = finding.evidence.length > 0;
   return (
     <article className="space-y-3 rounded-card border border-line bg-surface p-4 shadow-card">
@@ -43,15 +47,12 @@ export function FindingCard({ finding, onConfirm, onReject }: FindingCardProps) 
       </div>
       <FindingGuidance finding={finding} />
       {onConfirm || onReject ? (
-        <footer className="flex gap-2">
+        <footer className="flex flex-wrap gap-2">
           {onConfirm ? <Button onClick={() => onConfirm(finding.id)}>{copy.confirm}</Button> : null}
-          {onReject ? (
-            <Button variant="secondary" onClick={() => onReject(finding.id)}>
-              {copy.reject}
-            </Button>
-          ) : null}
+          {onReject ? <RejectControl onReject={(note) => onReject(finding.id, note)} /> : null}
         </footer>
       ) : null}
+      {thread}
     </article>
   );
 }

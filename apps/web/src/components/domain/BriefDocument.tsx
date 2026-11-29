@@ -18,10 +18,20 @@ interface BriefDocumentProps {
   onRate?: (questionId: string, score: number) => void;
   decided?: Record<string, BriefFindingOut["status"]>;
   actions?: ReactNode;
+  /** Slot utas memori topik per temuan (halaman dosen memuat & menulis lewat tautan). */
+  renderThread?: (findingId: string) => ReactNode;
 }
 
 /** Supervision Brief seperti yang dibaca dosen. Dipakai halaman dosen dan pratinjau mahasiswa. */
-export function BriefDocument({ brief, stress, onDecide, onRate, decided = {}, actions }: BriefDocumentProps) {
+export function BriefDocument({
+  brief,
+  stress,
+  onDecide,
+  onRate,
+  decided = {},
+  actions,
+  renderThread,
+}: BriefDocumentProps) {
   const s = copy.supervisor;
   return (
     <div className="space-y-8">
@@ -86,6 +96,7 @@ export function BriefDocument({ brief, stress, onDecide, onRate, decided = {}, a
                 ) : (
                   <p className="mt-3 text-xs text-muted">{s.previewDecision}</p>
                 )}
+                {renderThread ? <div className="mt-3 print:hidden">{renderThread(f.id)}</div> : null}
               </li>
             ))}
           </ul>

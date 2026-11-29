@@ -7,6 +7,8 @@ import { StatusBadge } from "@/components/domain/StatusBadge";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { copy } from "@/lib/copy";
+import { RejectControl } from "@/components/domain/RejectControl";
+import type { ReactNode } from "react";
 import type { Finding, Priority } from "@/types/domain";
 
 const RANK: Record<Priority, number> = { high: 0, medium: 1, low: 2 };
@@ -41,13 +43,19 @@ function sharedTitle(findings: Finding[]): { base: string; details: string[] } {
 interface FindingGroupProps {
   group: Group;
   onConfirm?: (id: string) => void;
-  onReject?: (id: string) => void;
+  onReject?: (id: string, note?: string) => void;
+  renderThread?: (findingId: string) => ReactNode;
 }
 
-export function FindingGroup({ group, onConfirm, onReject }: FindingGroupProps) {
+export function FindingGroup({ group, onConfirm, onReject, renderThread }: FindingGroupProps) {
   const [first] = group.findings;
   if (group.findings.length === 1) {
-    return isOpen(first) ? <FindingCard finding={first} onConfirm={onConfirm} onReject={onReject} /> : <FindingCard finding={first} />;
+    const thread = renderThread?.(first.id);
+    return isOpen(first) ? (
+      <FindingCard finding={first} onConfirm={onConfirm} onReject={onReject} thread={thread} />
+    ) : (
+      <FindingCard finding={first} thread={thread} />
+    );
   }
   const { base, details } = sharedTitle(group.findings);
   return (
@@ -90,16 +98,14 @@ export function FindingGroup({ group, onConfirm, onReject }: FindingGroupProps) 
                     </Button>
                   ) : null}
                   {onReject ? (
-                    <Button
-                      variant="secondary"
-                      onClick={() => onReject(f.id)}
-                      aria-label={`${copy.reject}: ${details[i]}`}
-                    >
-                      {copy.reject}
-                    </Button>
+                    <RejectControl
+                      onReject={(note) => onReject(f.id, note)}
+                      label={`${copy.reject}: ${details[i]}`}
+                    />
                   ) : null}
                 </span>
               ) : null}
+              {renderThread ? <div className="w-full">{renderThread(f.id)}</div> : null}
             </li>
           );
         })}
