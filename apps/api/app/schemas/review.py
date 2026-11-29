@@ -71,6 +71,20 @@ class StatusIn(BaseModel):
     note: str | None = Field(default=None, max_length=2000)  # alasan, masuk utas topik
 
 
+class FeedbackIn(BaseModel):
+    text: str = Field(min_length=1, max_length=20000)
+
+
+class FeedbackOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    text: str
+    anchor_element_id: str | None
+    anchor_type: str | None
+    anchor_text: str | None
+
+
 class NoteIn(BaseModel):
     text: str = Field(min_length=1, max_length=2000)
 

@@ -15,6 +15,8 @@ from app.schemas.review import (
     CommentReviewIn,
     ElementIn,
     ElementOut,
+    FeedbackIn,
+    FeedbackOut,
     FindingOut,
     GraphEdge,
     GraphGap,
@@ -27,7 +29,7 @@ from app.schemas.review import (
     TopicOut,
     TopicThreadOut,
 )
-from app.services import config, explain, pipeline, share, topics
+from app.services import config, explain, feedback, pipeline, share, topics
 from app.services import review as svc
 from app.services import stress as stress_svc
 from app.services.findings import change_status
@@ -57,6 +59,19 @@ def add_element(version_id: str, body: ElementIn, session: SessionDep) -> Elemen
 @router.get("/versions/{version_id}/elements")
 def list_elements(version_id: str, session: SessionDep) -> list[ElementOut]:
     return [ElementOut.model_validate(r) for r in svc.list_elements(session, version_id)]
+
+
+@router.post("/versions/{version_id}/feedback", status_code=status.HTTP_201_CREATED)
+def paste_feedback(version_id: str, body: FeedbackIn, session: SessionDep) -> list[FeedbackOut]:
+    """Feedback dosen dari chat/catatan: tiap baris dipasangkan ke elemen versi ini."""
+    rows = feedback.add_feedback(session, version_id, body.text)
+    return [FeedbackOut.model_validate(f) for f in rows]
+
+
+@router.get("/versions/{version_id}/feedback")
+def list_feedback(version_id: str, session: SessionDep) -> list[FeedbackOut]:
+    svc.get_version(session, version_id)
+    return [FeedbackOut.model_validate(f) for f in feedback.list_feedback(session, version_id)]
 
 
 @router.get("/versions/{version_id}/page-notes")

@@ -33,6 +33,17 @@ export const copy = {
   reject: "Tolak",
   soon: "Segera",
   simulated: "Data simulasi",
+  feedback: {
+    title: (v: number) => `Feedback dosen untuk v${v}`,
+    description:
+      "Tempel chat WhatsApp atau catatan bimbingan. Tiap baris dipasangkan ke bagian proposal, lalu dicek saat kamu mengunggah revisi.",
+    placeholder: "Tempel feedback dosen di sini, satu komentar per baris",
+    save: "Simpan feedback",
+    saving: "Memasangkan…",
+    anchored: (type: string, text: string) =>
+      `Menempel ke ${type}: “${text.length > 90 ? `${text.slice(0, 89)}…` : text}”`,
+    unanchored: "Belum menempel ke bagian tertentu; tetap dicatat di brief.",
+  },
   topic: {
     summary: (n: number) => (n > 0 ? `Riwayat & catatan (${n})` : "Riwayat & catatan"),
     hint: "Diingat di semua versi proposal. Dosen ikut membaca dan menulis di sini.",
@@ -219,8 +230,9 @@ export const copy = {
     running: "Memeriksa…",
     noFindings: "Belum ada temuan. Tambahkan elemen lalu jalankan cek.",
     commentsTitle: "Komentar dosen",
-    commentsDescription: "Komentar di versi sebelumnya dibandingkan dengan versi terbaru (DOCX).",
-    noComments: "Belum ada komentar yang bisa dibandingkan (butuh dua versi DOCX).",
+    commentsDescription:
+      "Komentar dosen di versi sebelumnya (dari file DOCX atau feedback yang ditempel) dibandingkan dengan versi terbaru.",
+    noComments: "Belum ada komentar yang bisa dibandingkan. Tempel feedback dosen, lalu unggah revisi.",
     commentState: {
       possibly_addressed: "Bagian ini sudah berubah",
       not_addressed: "Bagian ini belum berubah",

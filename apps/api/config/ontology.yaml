@@ -3,33 +3,39 @@
 
 # code: awalan nomor elemen di UI (R1, T2, ...). short: nama ringkas di peta (default = label).
 # llm_hint: arti jenis elemen untuk prompt ekstraksi LLM (ADR-003).
+# aliases: sebutan lain yang dipakai dosen di feedback ("partisipan" -> populasi/data).
 element_types:
   - id: research_question
     label: Rumusan masalah
     llm_hint: "pertanyaan penelitian yang ingin dijawab, biasanya kalimat tanya"
     code: R
+    aliases: [pertanyaan, pertanyaan penelitian, rumusan, rm]
     layer: 0
     baseline_question: "Mengapa masalah “{content}” penting dan layak diteliti sekarang?"
   - id: objective
     label: Tujuan
     llm_hint: "tujuan penelitian, biasanya diawali kata kerja (mengukur, mendeskripsikan, menguji)"
     code: T
+    aliases: [tujuan penelitian, sasaran]
     layer: 1
   - id: variable
     label: Variabel
     llm_hint: "kalimat yang menyebut atau mendefinisikan variabel penelitian secara eksplisit (variabel bebas/terikat)"
     code: V
+    aliases: [variabel bebas, variabel terikat]
     layer: 2
   - id: population
     label: Populasi
     llm_hint: "populasi, sampel, subjek, partisipan, objek kajian, atau sumber data"
     code: P
+    aliases: [populasi, sampel, subjek, partisipan, responden, objek kajian]
     short: Data
     layer: 2
   - id: method
     label: Metode/desain
     llm_hint: "desain, jenis, pendekatan, atau prosedur penelitian"
     code: D
+    aliases: [metode, desain, rancangan, prosedur, pendekatan]
     short: Desain
     layer: 3
     baseline_question: "Mengapa memilih desain “{content}” dibanding alternatifnya?"
@@ -37,23 +43,27 @@ element_types:
     label: Instrumen
     llm_hint: "alat atau teknik pengumpulan data (tes, angket, wawancara, perangkat lunak ukur)"
     code: I
+    aliases: [angket, kuesioner, tes, rubrik, lembar observasi, wawancara]
     layer: 3
     baseline_question: "Bagaimana “{content}” disusun, dan sudah diuji coba pada siapa?"
   - id: analysis
     label: Analisis
     llm_hint: "teknik analisis atau pengolahan data"
     code: A
+    aliases: [analisis data, uji statistik, teknik analisis]
     layer: 4
     baseline_question: "Asumsi apa yang harus dipenuhi oleh “{content}”, dan bagaimana Anda mengujinya?"
   - id: claim
     label: Klaim
     llm_hint: "hipotesis atau jawaban sementara yang akan diuji; BUKAN kalimat latar belakang, fakta umum, atau alasan memilih topik"
     code: K
+    aliases: [hipotesis]
     layer: 5
   - id: limitation
     label: Keterbatasan
     llm_hint: "batasan atau keterbatasan penelitian yang ditulis peneliti"
     code: B
+    aliases: [batasan, keterbatasan]
     layer: 5
 
 # Urutan kotak di peta penelitian halaman Isi Proposal (alur baca Bab I -> Bab III).

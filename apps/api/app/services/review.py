@@ -19,8 +19,9 @@ from app.db.models import (
     Project,
 )
 from app.domain import brief as brief_mod
-from app.domain.comments import CommentStatus, comment_statuses
+from app.domain.comments import CommentState, CommentStatus, comment_statuses
 from app.domain.diff import ElementDiff, diff_elements
+from app.domain.feedback import feedback_state
 from app.domain.graph import Graph, build_graph
 from app.domain.impact import change_impact
 from app.domain.rules import Element, Rule, RuleFinding, run
@@ -28,7 +29,7 @@ from app.domain.status import Status
 from app.domain.topics import should_reraise
 from app.domain.verification import verify_quote
 from app.parsing.detect import PDF_MEDIA
-from app.services import audit, config, topics
+from app.services import audit, config, feedback, topics
 from app.services.documents import ProjectNotFound
 from app.services.rules import load_rules, rule_meta
 
@@ -267,20 +268,34 @@ def latest_diff(session: Session, project_id: str) -> tuple[int | None, int, Ele
 
 
 def latest_comments(session: Session, project_id: str) -> list[CommentStatus]:
-    """Komentar di versi sebelumnya vs teks versi terbaru (hanya bila keduanya DOCX)."""
+    """Komentar di versi sebelumnya vs versi terbaru: komentar file DOCX (bila keduanya DOCX)
+    ditambah feedback yang ditempel mahasiswa (chat/catatan bimbingan) untuk versi sebelumnya."""
     _, versions = project_versions(session, project_id)
     if len(versions) < 2:
         return []
-    prev, last = parsed(versions[-2]), parsed(versions[-1])
-    if prev.get("kind") != "docx" or last.get("kind") != "docx":
-        return []
+    prev_v, last_v = versions[-2], versions[-1]
     reviews = {
         r.comment_id: r.addressed
-        for r in session.scalars(
-            select(CommentReview).where(CommentReview.version_id == versions[-2].id)
-        )
+        for r in session.scalars(select(CommentReview).where(CommentReview.version_id == prev_v.id))
     }
-    return comment_statuses(prev["blocks"], prev["comments"], last["blocks"], reviews)
+    out: list[CommentStatus] = []
+    prev, last = parsed(prev_v), parsed(last_v)
+    if prev.get("kind") == "docx" and last.get("kind") == "docx":
+        out += comment_statuses(prev["blocks"], prev["comments"], last["blocks"], reviews)
+    new = _domain_elements(list_elements(session, last_v.id))
+    for fb in feedback.list_feedback(session, prev_v.id):
+        cid = f"fb-{fb.id}"
+        out.append(
+            CommentStatus(
+                comment_id=cid,
+                author="Feedback bimbingan",
+                text=fb.text,
+                anchor_text=fb.anchor_text,
+                state=CommentState(feedback_state(fb.anchor_type, fb.anchor_text, new)),
+                confirmed=reviews.get(cid),
+            )
+        )
+    return out
 
 
 def review_comment(

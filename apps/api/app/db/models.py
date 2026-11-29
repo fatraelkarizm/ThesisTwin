@@ -166,6 +166,20 @@ class ShareLink(Base):
     revoked: Mapped[bool] = mapped_column(default=False)
 
 
+class FeedbackRow(Base):
+    """Feedback dosen yang ditempel mahasiswa (chat/catatan) untuk satu versi. Append-only."""
+
+    __tablename__ = "feedback"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    version_id: Mapped[str] = mapped_column(String, index=True)
+    text: Mapped[str] = mapped_column(Text)
+    anchor_element_id: Mapped[str | None] = mapped_column(String, default=None)
+    anchor_type: Mapped[str | None] = mapped_column(String, default=None)
+    anchor_text: Mapped[str | None] = mapped_column(Text, default=None)  # isi elemen saat itu
+    created_at: Mapped[datetime] = mapped_column(default=_utcnow)
+
+
 class TopicRow(Base):
     """Satu topik per (proyek, aturan, alasan). Bertahan lintas versi; dihapus bersama proyek."""
 

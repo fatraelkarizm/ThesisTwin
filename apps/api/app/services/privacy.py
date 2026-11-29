@@ -9,6 +9,7 @@ from app.db.models import (
     DocumentVersion,
     ElementRow,
     EvidenceRow,
+    FeedbackRow,
     FindingRow,
     Project,
     ShareLink,
@@ -43,7 +44,7 @@ def delete_project(session: Session, storage: LocalStorage, project_id: str) -> 
     finding_ids = select(FindingRow.id).where(FindingRow.project_id == project_id)
     session.execute(delete(EvidenceRow).where(EvidenceRow.finding_id.in_(finding_ids)))
     session.execute(delete(FindingRow).where(FindingRow.project_id == project_id))
-    for table in (ElementRow, StressQuestionRow, CommentReview):
+    for table in (ElementRow, StressQuestionRow, CommentReview, FeedbackRow):
         session.execute(delete(table).where(table.version_id.in_(version_ids)))
     session.execute(delete(ShareLink).where(ShareLink.project_id == project_id))
     topic_ids = select(TopicRow.id).where(TopicRow.project_id == project_id)

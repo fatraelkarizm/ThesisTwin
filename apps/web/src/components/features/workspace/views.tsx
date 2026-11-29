@@ -21,6 +21,7 @@ import { TopicThread } from "@/components/features/topic/TopicThread";
 import { FindingGroup, groupFindings, isOpen } from "./FindingGroup";
 import { ProjectPage, type ProjectContext } from "./ProjectPage";
 import { ElementCard, numberElements, ResearchMap, TypePanel } from "./ResearchMap";
+import { FeedbackPanel } from "./FeedbackPanel";
 import { CommentsPanel, SharePanel } from "./SidePanels";
 import { StressPanel } from "./StressPanel";
 
@@ -384,6 +385,7 @@ export function VersionsView({ project, versions }: ProjectContext) {
         </div>
       )}
       <CommentsPanel comments={comments} onReview={review} />
+      {versions.at(-1) ? <FeedbackPanel version={versions.at(-1)!} onAdded={load} /> : null}
     </>
   );
 }

@@ -17,6 +17,8 @@ class ElementType(BaseModel):
     # Awalan nomor elemen di UI (R1, T2); nama ringkas untuk peta.
     code: str = Field(pattern=r"^[A-Z]{1,3}$")
     short: str | None = None
+    # Sebutan lain di feedback dosen, mis. "partisipan" untuk populasi.
+    aliases: list[str] = Field(default_factory=list)
     # Penjelasan jenis elemen untuk prompt LLM; mencegah salah label (mis. latar belakang -> klaim).
     llm_hint: str | None = None
     layer: int = Field(ge=0)

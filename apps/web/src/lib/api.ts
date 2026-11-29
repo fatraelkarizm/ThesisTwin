@@ -108,6 +108,15 @@ export interface BriefOut {
   open_summary: string[]; // satu baris per aturan
 }
 
+/** Feedback dosen yang ditempel mahasiswa, sudah dipasangkan ke elemen (bila ada yang cocok). */
+export interface FeedbackOut {
+  id: number;
+  text: string;
+  anchor_element_id: string | null;
+  anchor_type: ElementType | null;
+  anchor_text: string | null;
+}
+
 /** Satu catatan di utas memori topik (lintas versi). */
 export interface NoteOut {
   id: number;
@@ -241,6 +250,9 @@ export const api = {
     request<ElementOut>(`/versions/${versionId}/elements`, json(body)),
   graph: (versionId: string) => request<GraphOut>(`/versions/${versionId}/graph`),
   ontology: () => request<OntologyOut>("/ontology"),
+  feedback: (versionId: string) => request<FeedbackOut[]>(`/versions/${versionId}/feedback`),
+  addFeedback: (versionId: string, text: string) =>
+    request<FeedbackOut[]>(`/versions/${versionId}/feedback`, json({ text })),
   pageNotes: (versionId: string) =>
     request<{ no_text: number[]; math_heavy: number[] }>(`/versions/${versionId}/page-notes`),
   reextract: (versionId: string) =>
