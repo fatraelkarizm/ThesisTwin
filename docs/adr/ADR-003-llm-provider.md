@@ -23,6 +23,7 @@ Guardrail yang tetap berlaku ([AGENTS.md](../../AGENTS.md) §3): LLM tidak memut
 ## Konsekuensi
 
 - Proposal dengan judul bab tidak baku tetap bisa terbaca, dengan biaya token per unggahan (sekitar 18.000 karakter untuk proposal 16 halaman, 53.000 karakter untuk 41 halaman).
+- Provider hilir tidak dapat dipilih dari aplikasi; lihat butir terbuka soal kebijakan data.
 - Nama orang di isi proposal (mis. nama sekolah atau responden yang disebut di Bab III) **tidak** diredaksi otomatis; hanya NIM, telepon, email.
 - Akurasi baru diukur pada 3 proposal **sintetis** ([laporan](../reports/2026-11-29-eval-ekstraksi-llm.md)): F1 0,59 → 0,94. Target 80% di abstrak tetap hipotesis sampai gold set proposal nyata berizin dan protokol di [baseline-audit](../feedback/baseline-audit.md) dijalankan.
 - Gateway di belakang Cloudflare menolak User-Agent bawaan Python; adapter mengirim `ThesisTwin/0.1`.
@@ -31,5 +32,8 @@ Guardrail yang tetap berlaku ([AGENTS.md](../../AGENTS.md) §3): LLM tidak memut
 
 - [x] **Kunci API valid** (diganti 2026-11-29; kunci pertama ditolak gateway).
 - [x] **Model:** `deepseek-v4-flash-0731` (`LLM_MODEL`). Harga per token belum dicatat; satu panggilan uji kecil tercatat USD 0,0000034.
-- [ ] **Kebijakan data tokenizer.id:** apakah prompt disimpan, berapa lama, dipakai melatih model, dan ke provider mana diteruskan. README menyatakan hal ini "masih perlu diverifikasi".
+- [~] **Kebijakan data tokenizer.id** (dibaca 2026-11-29 dari [Ketentuan Layanan](https://tokenizer.id/ketentuan) §9 dan halaman depan):
+  - Gateway **tidak menyimpan isi prompt maupun respons**; hanya mencatat data teknis (model, jumlah token, biaya, waktu, status). Menyatakan tunduk pada UU No. 27/2022 (PDP).
+  - Permintaan **diteruskan ke "penyedia termurah yang tersedia saat itu"**; penyedia pihak ketiga "tunduk pada kebijakan privasinya masing-masing". **Penyedia hilir per permintaan tidak diketahui**, sehingga retensi dan pemakaian untuk pelatihan di sisi penyedia tidak bisa dipastikan.
+  - Tindakan: teks persetujuan unggah kini menyebut pengiriman ke penyedia pihak ketiga. Untuk pilot dengan proposal peserta, tim perlu memilih: menerima risiko ini dengan persetujuan eksplisit, meminta Tokenizer mengunci penyedia, atau memakai provider langsung dengan perjanjian data.
 - [ ] Anggaran token per bulan dan batas per unggahan.

@@ -86,7 +86,7 @@ export const copy = {
     programs: { matematika: "Matematika" },
     file: "File draf",
     consent:
-      "Saya setuju draf ini diproses untuk cek konsistensi. NIM, nomor telepon, dan email disamarkan sebelum teks dikirim ke AI. ThesisTwin tidak memakai draf ini untuk melatih model.",
+      "Saya setuju draf ini diproses untuk cek konsistensi. Isi Bab I–III dapat dikirim ke penyedia AI pihak ketiga lewat gateway yang tidak menyimpan isinya; penyedia model tunduk pada kebijakan privasinya masing-masing. NIM, nomor telepon, dan email disamarkan dulu, sedangkan sampul, lembar pengesahan, dan daftar pustaka tidak dikirim. ThesisTwin tidak memakai draf ini untuk melatih model.",
     submit: "Unggah",
     submitting: "Mengunggah…",
     newProject: "Mulai proyek baru",
