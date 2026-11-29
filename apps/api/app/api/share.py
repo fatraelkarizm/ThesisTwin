@@ -6,11 +6,20 @@ from fastapi import APIRouter, Depends
 from fastapi.responses import PlainTextResponse
 from sqlalchemy.orm import Session
 
+from app.api.review import topic_thread
 from app.db.session import get_session
 from app.domain.brief import Brief, render_text
-from app.schemas.review import DecisionIn, FindingOut, RatingIn, StressQuestionOut
+from app.schemas.review import (
+    DecisionIn,
+    FindingOut,
+    NoteIn,
+    NoteOut,
+    RatingIn,
+    StressQuestionOut,
+    TopicThreadOut,
+)
 from app.services import review as svc
-from app.services import share
+from app.services import share, topics
 from app.services import stress as stress_svc
 
 router = APIRouter(prefix="/share", tags=["dosen"])
@@ -32,8 +41,21 @@ def shared_brief_text(token: str, session: SessionDep) -> str:
 @router.post("/{token}/findings/{finding_id}")
 def decide(token: str, finding_id: str, body: DecisionIn, session: SessionDep) -> FindingOut:
     return FindingOut.model_validate(
-        share.supervisor_decide(session, token, finding_id, body.confirm)
+        share.supervisor_decide(session, token, finding_id, body.confirm, note=body.note)
     )
+
+
+@router.get("/{token}/findings/{finding_id}/topic")
+def shared_topic(token: str, finding_id: str, session: SessionDep) -> TopicThreadOut:
+    link = share.resolve(session, token)
+    return topic_thread(session, finding_id, link.project_id)
+
+
+@router.post("/{token}/findings/{finding_id}/notes", status_code=201)
+def supervisor_note(token: str, finding_id: str, body: NoteIn, session: SessionDep) -> NoteOut:
+    link = share.resolve(session, token)
+    note = topics.write_note(session, finding_id, "supervisor", body.text, link.project_id)
+    return NoteOut.model_validate(note)
 
 
 @router.get("/{token}/stress-test")

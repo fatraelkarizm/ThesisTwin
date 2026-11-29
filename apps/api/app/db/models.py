@@ -26,6 +26,8 @@ class FindingRow(Base):
     status: Mapped[str] = mapped_column(String)
     ai_generated: Mapped[bool] = mapped_column(default=True)
     created_at: Mapped[datetime] = mapped_column(default=_utcnow)
+    # Utas memori yang sama untuk temuan ini di semua versi (domain/topics.py).
+    topic_id: Mapped[str | None] = mapped_column(String, default=None, index=True)
 
     evidence: Mapped[list["EvidenceRow"]] = relationship(
         back_populates="finding", cascade="all, delete-orphan"
@@ -158,6 +160,35 @@ class ShareLink(Base):
     created_at: Mapped[datetime]
     expires_at: Mapped[datetime]
     revoked: Mapped[bool] = mapped_column(default=False)
+
+
+class TopicRow(Base):
+    """Satu topik per (proyek, aturan, alasan). Bertahan lintas versi; dihapus bersama proyek."""
+
+    __tablename__ = "topics"
+    __table_args__ = (UniqueConstraint("project_id", "key"),)
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    project_id: Mapped[str] = mapped_column(String, index=True)
+    key: Mapped[str] = mapped_column(String)
+    rule_id: Mapped[str] = mapped_column(String)
+    title: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(default=_utcnow)
+
+
+class TopicNoteRow(Base):
+    """Catatan di utas topik. Append-only: tidak diubah, hanya ditambah."""
+
+    __tablename__ = "topic_notes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)  # urutan utas
+    topic_id: Mapped[str] = mapped_column(String, index=True)
+    author: Mapped[str] = mapped_column(String)  # student | supervisor | system | ai
+    kind: Mapped[str] = mapped_column(String)  # note | event | explanation
+    text: Mapped[str] = mapped_column(Text)
+    version_no: Mapped[int | None] = mapped_column(default=None)
+    ai_generated: Mapped[bool] = mapped_column(default=False)
+    at: Mapped[datetime] = mapped_column(default=_utcnow)
 
 
 class AuditLog(Base):

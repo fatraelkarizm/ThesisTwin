@@ -59,6 +59,7 @@ class FindingOut(BaseModel):
     status: str
     ai_generated: bool
     evidence: list[EvidenceOut]
+    topic_id: str | None = None  # utas memori lintas versi
     basis: str | None = None  # dasar aturan (dari rules/*.yaml)
     references: list[str] = []
     source_types: list[str] = []
@@ -67,6 +68,48 @@ class FindingOut(BaseModel):
 
 class StatusIn(BaseModel):
     target: Literal["student_confirmed", "rejected", "resolved"]
+    note: str | None = Field(default=None, max_length=2000)  # alasan, masuk utas topik
+
+
+class NoteIn(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
+
+    @field_validator("text")
+    @classmethod
+    def _not_blank(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("Catatan tidak boleh kosong.")
+        return v.strip()
+
+
+class NoteOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    author: Literal["student", "supervisor", "system", "ai"]
+    kind: Literal["note", "event", "explanation"]
+    text: str
+    version_no: int | None
+    ai_generated: bool
+    at: datetime
+
+    @field_validator("at")
+    @classmethod
+    def _utc(cls, v: datetime) -> datetime:
+        return v if v.tzinfo else v.replace(tzinfo=UTC)
+
+
+class TopicOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    rule_id: str
+    title: str
+
+
+class TopicThreadOut(BaseModel):
+    topic: TopicOut
+    notes: list[NoteOut]
 
 
 class CommentReviewIn(BaseModel):
@@ -75,6 +118,7 @@ class CommentReviewIn(BaseModel):
 
 class DecisionIn(BaseModel):
     confirm: bool
+    note: str | None = Field(default=None, max_length=2000)
 
 
 class ShareOut(BaseModel):

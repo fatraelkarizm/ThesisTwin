@@ -17,11 +17,15 @@ from app.schemas.review import (
     GraphEdge,
     GraphGap,
     GraphOut,
+    NoteIn,
+    NoteOut,
     ShareOut,
     StatusIn,
     StressQuestionOut,
+    TopicOut,
+    TopicThreadOut,
 )
-from app.services import pipeline, share
+from app.services import pipeline, share, topics
 from app.services import review as svc
 from app.services import stress as stress_svc
 from app.services.findings import change_status
@@ -86,8 +90,28 @@ def list_findings(version_id: str, session: SessionDep) -> list[FindingOut]:
 
 @router.post("/findings/{finding_id}/status")
 def student_status(finding_id: str, body: StatusIn, session: SessionDep) -> FindingOut:
-    row = change_status(session, finding_id, Status(body.target), "mahasiswa", Role.STUDENT)
+    row = change_status(
+        session, finding_id, Status(body.target), "mahasiswa", Role.STUDENT, note=body.note
+    )
     return _finding_out(row)
+
+
+def topic_thread(
+    session: Session, finding_id: str, project_id: str | None = None
+) -> TopicThreadOut:
+    _, topic = topics.finding_topic(session, finding_id, project_id)
+    notes = [NoteOut.model_validate(n) for n in topics.thread(session, topic.id)]
+    return TopicThreadOut(topic=TopicOut.model_validate(topic), notes=notes)
+
+
+@router.get("/findings/{finding_id}/topic")
+def finding_topic(finding_id: str, session: SessionDep) -> TopicThreadOut:
+    return topic_thread(session, finding_id)
+
+
+@router.post("/findings/{finding_id}/notes", status_code=status.HTTP_201_CREATED)
+def student_note(finding_id: str, body: NoteIn, session: SessionDep) -> NoteOut:
+    return NoteOut.model_validate(topics.write_note(session, finding_id, "student", body.text))
 
 
 @router.post("/versions/{version_id}/comments/{comment_id}")

@@ -23,11 +23,12 @@ from app.domain.comments import CommentStatus, comment_statuses
 from app.domain.diff import ElementDiff, diff_elements
 from app.domain.graph import Graph, build_graph
 from app.domain.impact import change_impact
-from app.domain.rules import Element, Rule, run
+from app.domain.rules import Element, Rule, RuleFinding, run
 from app.domain.status import Status
+from app.domain.topics import should_reraise
 from app.domain.verification import verify_quote
 from app.parsing.detect import PDF_MEDIA
-from app.services import audit, config
+from app.services import audit, config, topics
 from app.services.documents import ProjectNotFound
 from app.services.rules import load_rules, rule_meta
 
@@ -153,6 +154,10 @@ def run_check(
         evidence = [by_id[e.element] for e in rf.evidence if e.element in by_id]
         # Evidence teks dokumen itu sendiri, bukan elemen: "section:Hasil" atau "pattern:IEEE [n]".
         sections = [e for e in rf.evidence if e.element.startswith(DOC_EVIDENCE)]
+        quotes = [e.quote for e in evidence]
+        topic_id = _remember(session, project.id, version.version_no, rf, quotes)
+        if topic_id is None:
+            continue
         verified = sum(e.verified for e in evidence) + len(sections)
         total = len(evidence) + len(sections)
         session.add(
@@ -169,6 +174,7 @@ def run_check(
                 confidence=verified / total if total else 0.0,
                 status=rf.status.value,
                 ai_generated=any(e.source == "ai" for e in evidence),
+                topic_id=topic_id,
                 evidence=[
                     EvidenceRow(
                         element_id=e.id,
@@ -190,6 +196,33 @@ def run_check(
         )
     session.commit()
     return list_findings(session, version_id)
+
+
+def _remember(
+    session: Session, project_id: str, version_no: int, rf: RuleFinding, quotes: list[str]
+) -> str | None:
+    """Ingat keputusan lintas versi. None = jangan munculkan: temuan ini sudah ditolak di versi
+    sebelumnya dan bagian terkaitnya tidak berubah (alasannya tercatat di utas topik)."""
+    topic, is_new = topics.ensure_topic(session, project_id, rf.rule_id, rf.why_flagged, rf.title)
+    prev = None if is_new else topics.previous_decision(session, topic.id, version_no)
+    if prev and prev[0].status == Status.REJECTED.value:
+        if not should_reraise(prev[2], quotes):
+            topics.add_event_once(
+                session,
+                topic.id,
+                version_no,
+                f"Temuan ini tidak dimunculkan lagi di v{version_no}: sudah ditolak di v{prev[1]} "
+                "dan bagian terkaitnya tidak berubah.",
+            )
+            return None
+        text = f"Temuan ini muncul lagi di v{version_no} karena bagian terkaitnya berubah sejak "
+        text += f"ditolak di v{prev[1]}."
+    elif is_new:
+        text = f"Temuan ini muncul pertama kali di v{version_no}."
+    else:
+        text = f"Temuan ini masih muncul di v{version_no}."
+    topics.add_event_once(session, topic.id, version_no, text)
+    return topic.id
 
 
 def list_findings(session: Session, version_id: str) -> list[FindingRow]:

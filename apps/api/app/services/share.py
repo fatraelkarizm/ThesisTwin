@@ -80,10 +80,13 @@ def supervisor_decide(
     finding_id: str,
     confirm: bool,
     now: Callable[[], datetime] = _now,
+    note: str | None = None,
 ) -> FindingRow:
     link = resolve(session, token, now)
     finding = session.get(FindingRow, finding_id)
     if finding is None or finding.project_id != link.project_id:
         raise FindingNotFound(finding_id)  # tautan proyek A tidak boleh menyentuh proyek B
     target = Status.SUPERVISOR_CONFIRMED if confirm else Status.REJECTED
-    return change_status(session, finding_id, target, f"dosen-link:{link.id}", Role.SUPERVISOR, now)
+    return change_status(
+        session, finding_id, target, f"dosen-link:{link.id}", Role.SUPERVISOR, now, note=note
+    )

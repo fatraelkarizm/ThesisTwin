@@ -13,6 +13,8 @@ from app.db.models import (
     Project,
     ShareLink,
     StressQuestionRow,
+    TopicNoteRow,
+    TopicRow,
 )
 from app.services import audit
 from app.services.documents import ProjectNotFound
@@ -44,6 +46,9 @@ def delete_project(session: Session, storage: LocalStorage, project_id: str) -> 
     for table in (ElementRow, StressQuestionRow, CommentReview):
         session.execute(delete(table).where(table.version_id.in_(version_ids)))
     session.execute(delete(ShareLink).where(ShareLink.project_id == project_id))
+    topic_ids = select(TopicRow.id).where(TopicRow.project_id == project_id)
+    session.execute(delete(TopicNoteRow).where(TopicNoteRow.topic_id.in_(topic_ids)))
+    session.execute(delete(TopicRow).where(TopicRow.project_id == project_id))
     session.delete(project)  # ORM cascade: documents -> versions
     audit.record(session, "mahasiswa", "project_deleted", "project", project_id)
     session.commit()
