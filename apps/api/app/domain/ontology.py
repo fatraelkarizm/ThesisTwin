@@ -87,6 +87,9 @@ class Extraction(BaseModel):
     sections: list[SectionVocab] = Field(min_length=1)
     variable_kinds: list[str] = Field(default_factory=list)
     defining_words: list[str] = Field(default_factory=list)
+    body_start_headings: list[str] = Field(default_factory=list)
+    references_headings: list[str] = Field(default_factory=list)
+    llm_chunk_chars: int = Field(default=30000, ge=2000)
 
     def check_types(self, ontology: Ontology) -> None:
         unknown = sorted({s.type for s in self.sections} - set(ontology.type_ids))

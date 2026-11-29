@@ -1,7 +1,8 @@
-"""Alur setelah unggah: simpan versi -> ekstraksi otomatis berbasis struktur bab -> cek aturan.
+"""Alur setelah unggah: simpan versi -> ekstraksi otomatis -> cek aturan.
 
-Dengan ini Tools (cek konsistensi, graph, brief, stress-test) langsung berisi hasil setelah
-unggah, tanpa LLM. Elemen otomatis bersumber "auto" dan tetap harus dikonfirmasi mahasiswa.
+Ekstraksi dua lapis: judul bab (deterministik, selalu jalan) lalu LLM bila dikonfigurasi (ADR-003).
+Elemen LLM hanya disimpan bila kutipannya ditemukan di halaman yang dirujuk; LLM gagal atau mati
+-> hasil judul bab saja. Semua elemen otomatis tetap harus dikonfirmasi mahasiswa.
 """
 
 import json
@@ -11,9 +12,13 @@ from sqlalchemy.orm import Session
 
 from app.db.models import DocumentVersion
 from app.domain.rules import normalize
-from app.domain.structure import extract_by_structure
-from app.services import config, review
+from app.domain.structure import extract_by_structure, llm_chunks
+from app.domain.verification import Verdict
+from app.llm import provider
+from app.llm.openai_compat import LLMError
+from app.services import audit, config, review
 from app.services.documents import AddedVersion, ingest_upload
+from app.services.extraction import extract_elements
 from app.storage import LocalStorage
 
 
@@ -55,15 +60,59 @@ def reextract(session: Session, version_id: str) -> ReextractResult:
     return ReextractResult(added, findings)
 
 
+@dataclass(frozen=True)
+class _Candidate:
+    type: str
+    content: str
+    quote: str
+    page: int
+    source: str  # auto | ai
+
+
 def _extract_missing(session: Session, version: DocumentVersion) -> int:
     pages = {int(k): v for k, v in json.loads(version.parsed_json).get("pages", {}).items()}
-    seen = {(e.type, normalize(e.quote)) for e in review.list_elements(session, version.id)}
+    vocab = config.extraction()
+    candidates = [
+        _Candidate(e.type, e.content, e.quote, e.page, "auto")
+        for e in extract_by_structure(pages, vocab)
+    ] + _llm_candidates(session, version, pages)
+
+    seen = [(e.type, normalize(e.quote)) for e in review.list_elements(session, version.id)]
     added = 0
-    for e in extract_by_structure(pages, config.extraction()):
-        key = (e.type, normalize(e.quote))
-        if key in seen:
+    for c in candidates:
+        quote = normalize(c.quote)
+        # Kutipan sama atau saling memuat (LLM sering menyertakan "1." atau memotong) = elemen sama.
+        if any(t == c.type and (quote in q or q in quote) for t, q in seen):
             continue
-        seen.add(key)
-        review.add_element(session, version.id, e.type, e.content, e.quote, e.page, source="auto")
+        seen.append((c.type, quote))
+        review.add_element(session, version.id, c.type, c.content, c.quote, c.page, source=c.source)
         added += 1
     return added
+
+
+def _llm_candidates(
+    session: Session, version: DocumentVersion, pages: dict[int, str]
+) -> list[_Candidate]:
+    client = provider.configured_client()
+    if client is None:
+        return []
+    types = {t.id: t.label for t in config.ontology().element_types}
+    chunks = llm_chunks(pages, config.extraction())
+    out: list[_Candidate] = []
+    dropped, failed = 0, False
+    for chunk in chunks:
+        try:
+            report = extract_elements(client, chunk, types=types)
+        except LLMError:
+            failed = True
+            break
+        for v in report.elements:
+            if v.verdict is Verdict.VERIFIED:
+                el = v.element
+                out.append(_Candidate(el.element_type, el.content, el.quote, el.page, "ai"))
+            else:
+                dropped += 1  # kutipan tak ditemukan: dibuang, evidence tidak boleh dikarang
+    meta = {"chunks": len(chunks), "kept": len(out), "dropped": dropped, "failed": failed}
+    audit.record(session, "system", "llm_extraction", "version", version.id, meta)
+    session.commit()
+    return out

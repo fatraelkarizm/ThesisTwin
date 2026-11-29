@@ -173,3 +173,45 @@ def extract_by_structure(pages: dict[int, str], vocab: Extraction) -> list[Extra
             clip = vocab.max_chars
             out.append(Extracted(section.type, _clip(raw, clip), _clip(quote, clip), page))
     return out
+
+
+def _heading_pattern(headings: list[str]) -> re.Pattern[str] | None:
+    """Judul KAPITAL cukup khas untuk dicocokkan di mana pun (PDF sering menyatukan baris);
+    judul Title Case hanya bila berdiri sendiri di barisnya, agar penyebutan di kalimat lolos."""
+    parts = [
+        rf"\b{re.escape(h)}\b" if h.isupper() else rf"(?:^|(?<=\n))\s*{re.escape(h)}[ \t]*(?=\n|$)"
+        for h in headings
+    ]
+    return re.compile("|".join(parts)) if parts else None
+
+
+def llm_chunks(pages: dict[int, str], vocab: Extraction) -> list[dict[int, str]]:
+    """Halaman yang boleh dikirim ke LLM, dipecah per kelompok <= `llm_chunk_chars`.
+
+    Konteks minimum (AGENTS.md §3.6): sampul, lembar pengesahan, dan abstrak sebelum judul bab
+    pertama tidak dikirim (memuat nama, NIM, pembimbing); daftar isi dilewati; teks mulai judul
+    daftar pustaka tidak dikirim. Tanpa judul bab yang dikenali, semua halaman dianggap isi.
+    """
+    skip = _any_word(vocab.skip_pages)
+    refs = _heading_pattern(vocab.references_headings)
+    body_start = _any_word(vocab.body_start_headings)
+    ordered = [n for n in sorted(pages) if not (skip and skip.search(pages[n]))]
+    first = next((n for n in ordered if body_start and body_start.search(pages[n])), None)
+    chunks: list[dict[int, str]] = [{}]
+    size = 0
+    for n in ordered:
+        if first is not None and n < first:
+            continue
+        text = pages[n]
+        cut = refs.search(text) if refs else None
+        if cut:
+            text = text[: cut.start()]
+        if len(text.strip()) >= 20:  # sisa berupa nomor halaman saja tidak dikirim
+            if size + len(text) > vocab.llm_chunk_chars and chunks[-1]:
+                chunks.append({})
+                size = 0
+            chunks[-1][n] = text
+            size += len(text)
+        if cut:
+            break
+    return [c for c in chunks if c]

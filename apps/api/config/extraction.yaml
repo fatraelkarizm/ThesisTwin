@@ -45,6 +45,13 @@ sections:
   - type: claim
     headings: [Hipotesis Penelitian, Hipotesis]
 
+# Konteks minimum ke LLM (AGENTS.md §3.6). Teks baru dikirim mulai halaman judul bab pertama
+# (sampul & lembar pengesahan memuat nama/NIM), dan berhenti di judul daftar pustaka.
+body_start_headings: [PENDAHULUAN]
+references_headings: [DAFTAR PUSTAKA, Daftar Pustaka, REFERENSI, Referensi, BIBLIOGRAFI]
+# Batas karakter per panggilan LLM; dokumen panjang dipecah per kelompok halaman.
+llm_chunk_chars: 30000
+
 # Kalimat definisi variabel: menyebut "variabel <jenis>" dan memakai kata pendefinisi.
 variable_kinds: [bebas, terikat, kontrol, independen, dependen, moderator, intervening]
 defining_words: [adalah, yaitu, meliputi, mencakup, berupa]

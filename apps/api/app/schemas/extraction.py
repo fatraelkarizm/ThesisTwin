@@ -1,24 +1,11 @@
-from typing import Literal
-
 from pydantic import BaseModel, Field
-
-ElementType = Literal[
-    "research_question",
-    "objective",
-    "variable",
-    "population",
-    "method",
-    "instrument",
-    "analysis",
-    "claim",
-    "limitation",
-]
 
 
 class ExtractedElementIn(BaseModel):
-    """Kontrak output LLM. `quote` wajib agar evidence bisa diverifikasi."""
+    """Kontrak output LLM. `quote` wajib agar evidence bisa diverifikasi. Tipe yang tidak ada di
+    ontologi (config/ontology.yaml) dibuang oleh services/extraction.py."""
 
-    element_type: ElementType
+    element_type: str = Field(min_length=1)
     content: str = Field(min_length=1)
     quote: str = Field(min_length=1)
     page: int = Field(ge=1)

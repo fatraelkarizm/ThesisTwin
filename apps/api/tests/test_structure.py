@@ -149,3 +149,19 @@ def test_rest_of_a_longer_heading_line_is_not_content():
     }
     (got,) = [e for e in extract(pages) if e.type == "population"]
     assert got.content.startswith("Penelitian ini memadukan")
+
+
+def test_llm_context_skips_front_matter_toc_and_references():
+    from app.domain.structure import llm_chunks
+
+    pages = {
+        1: "PROPOSAL SKRIPSI Nama: Budi NIM 2304335 Pembimbing: Dr. Siti",
+        2: "DAFTAR ISI I PENDAHULUAN 1 DAFTAR PUSTAKA 12",
+        3: "I PENDAHULUAN 1.1 Latar Belakang Penelitian ini membahas emisi karbon model bahasa.",
+        4: "Bagian metode menjelaskan desain eksperimen komparatif secara rinci. "
+        "DAFTAR PUSTAKA [1] Strubell (2019).",
+        5: "[2] Lacoste (2019). Quantifying the carbon emissions of machine learning.",
+    }
+    (chunk,) = llm_chunks(pages, extraction())
+    assert sorted(chunk) == [3, 4]
+    assert "Strubell" not in chunk[4] and "desain eksperimen" in chunk[4]
