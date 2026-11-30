@@ -16,9 +16,11 @@ export function ActiveProject() {
     const load = () => {
       const pid = savedProjectId();
       if (!pid) return setProject(null);
+      // Jawaban yang tiba setelah proyek diganti/dikosongkan ("Proyek Baru") diabaikan.
+      const current = () => alive && savedProjectId() === pid;
       api.project(pid).then(
-        (p) => alive && setProject(p),
-        () => alive && setProject(null),
+        (p) => current() && setProject(p),
+        () => current() && setProject(null),
       );
     };
     load();
