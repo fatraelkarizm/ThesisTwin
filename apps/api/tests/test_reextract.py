@@ -33,5 +33,16 @@ def test_page_notes_endpoint(client):  # noqa: F811
     assert client.get(f"/versions/{vid}/page-notes").json() == {"no_text": [], "math_heavy": []}
 
 
+def test_docx_heading_only_section_is_not_called_scanned(client):  # noqa: F811
+    from tests.test_docx import _p, make_docx
+
+    pid = client.post("/projects", json={"title": "S", "program": "matematika"}).json()["id"]
+    client.post(f"/projects/{pid}/consent")
+    body = _p("BAB I PENDAHULUAN", "Heading1") + _p("Rumusan Masalah", "Heading2") + _p(RQ)
+    doc = make_docx(body)
+    vid = _upload(client, pid, doc)
+    assert client.get(f"/versions/{vid}/page-notes").json()["no_text"] == []
+
+
 def test_reextract_unknown_version_is_404(client):  # noqa: F811
     assert client.post("/versions/tidak-ada/reextract").status_code == 404

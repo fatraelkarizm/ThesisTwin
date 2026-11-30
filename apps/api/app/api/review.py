@@ -11,6 +11,7 @@ from app.domain.brief import Brief, render_text
 from app.domain.comments import CommentStatus
 from app.domain.status import Role, Status
 from app.domain.structure import page_notes
+from app.parsing.detect import PDF_MEDIA
 from app.schemas.review import (
     AnswerIn,
     CommentReviewIn,
@@ -86,8 +87,12 @@ def list_feedback(version_id: str, session: SessionDep) -> list[FeedbackOut]:
 @router.get("/versions/{version_id}/page-notes")
 def version_page_notes(version_id: str, session: SessionDep) -> dict[str, list[int]]:
     """Halaman tanpa teks (pindaian/gambar) dan padat rumus: elemen di sana perlu dicek manual."""
-    notes = page_notes(svc.pages(svc.get_version(session, version_id)), config.extraction())
-    return {"no_text": notes.no_text, "math_heavy": notes.math_heavy}
+    version = svc.get_version(session, version_id)
+    notes = page_notes(svc.pages(version), config.extraction())
+    # "Tanpa teks" berarti pindaian/gambar, hanya bermakna di PDF. Bagian DOCX yang berisi judul
+    # bab saja memang pendek dan bukan hasil pindai.
+    no_text = notes.no_text if version.media_type == PDF_MEDIA else []
+    return {"no_text": no_text, "math_heavy": notes.math_heavy}
 
 
 @router.get("/versions/{version_id}/graph")
