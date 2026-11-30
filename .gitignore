@@ -16,3 +16,6 @@ uploads/
 # Dokumen mahasiswa asli (berisi nama/NIM): jangan pernah di-commit (AGENTS.md §1)
 docs/source/Metodologi Penelitian_*.pdf
 docs/source/Proposal Penelitian_*.pdf
+
+# Hasil render video pitch (besar)
+pitch/video/out/
